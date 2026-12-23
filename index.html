@@ -332,7 +332,8 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
     </div>
     <div data-p="teens">
       <section class="wrap stack"><h2>Prayer and talk requests</h2><div id="reqL"></div></section>
-      <section class="wrap stack"><h2>Giving reports</h2><p class="mute">Check each one against the bank account, then mark it.</p><div id="givL"></div></section>
+      <section class="wrap stack" id="suBox"><h2>Sign-ups</h2><p id="suSum"></p><p class="mute">First to register is number 1. Only you see this list, and it updates by itself.</p><ol class="list" id="suL"></ol><button type="button" class="alt" id="suAll" style="justify-self:start" hidden></button></section>
+      <section class="wrap stack" id="givBox"><h2>Giving reports</h2><p class="mute">Check each one against the bank account, then mark it. Only you see these.</p><div id="givL"></div></section>
       <section class="wrap stack"><h2>All teens</h2>
         <div><label for="tFind">Search by name or phone</label><input id="tFind" type="search"></div>
         <p class="good" id="teenMsg" role="status"></p><div id="teenL"></div></section>
@@ -642,7 +643,7 @@ const demoCard = () => {
 };
 const demoWho = pin => pin === "123456" ? {name: "Super admin", admin: true} : demo.leaders.filter(l => l.pin === pin).map(l => ({name: l.name, admin: false}))[0];
 const demoRemind = () => { const d = new Date(), next = day(6 - d.getDay()); return {mode: "on", next, sent: false, text: "Sundays, 8:30 AM. Come, and bring a friend.", ...demo.remind}; };
-const demoBoard = q => ({ok: true, questions: demo.asks.map(({mine, ...x}) => x), coming: demo.events.map(e => ({title: e.Title, date: e.Date, list: (e.yes || []).map(name => ({name, phone: "0800 555 0100"}))})), reminder: demoRemind(), who: demoWho(q.pin), leaders: demo.leaders.map(l => ({name: l.name, added: l.added, email: l.email})), log: demo.log, requests: demo.requests, giving: demo.giving, teens: demo.teens, push: false, mailLeft: 100, service: demo.svc, here: demo.here, members: demo.members.map(name => ({name})), missing: [{name: "Kemi Sample", phone: "0800 555 0100"}]});
+const demoBoard = q => ({ok: true, signups: demoWho(q.pin).admin ? demo.teens.map((t, i) => ({name: t.name, phone: t.phone || "", time: day(0) + " 09:0" + i % 10 + ":00", been: i % 2 === 0, same: 0})) : [], questions: demo.asks.map(({mine, ...x}) => x), coming: demo.events.map(e => ({title: e.Title, date: e.Date, list: (e.yes || []).map(name => ({name, phone: "0800 555 0100"}))})), reminder: demoRemind(), who: demoWho(q.pin), leaders: demo.leaders.map(l => ({name: l.name, added: l.added, email: l.email})), log: demo.log, requests: demo.requests, giving: demoWho(q.pin).admin ? demo.giving : [], teens: demo.teens, push: false, mailLeft: 100, service: demo.svc, here: demo.here, members: demo.members.map(name => ({name})), missing: [{name: "Kemi Sample", phone: "0800 555 0100"}]});
 const demoSave = (k, q, r) => q.title ? (q.row === undefined ? demo[k].unshift(r) : demo[k][q.row] = r, {ok: true}) : {error: "Give it a title."};
 const short1 = n => { const p = n.trim().split(/\s+/); return p[0] + (p[1] ? " " + p[p.length - 1][0].toUpperCase() + "." : ""); };
 const demoChat = q => ({ok: true, open: demo.chatOpen, list: demo.chat.map(m => ({id: m.id, name: m.by === "leader" ? m.full : short1(m.full), leader: m.by === "leader", mine: m.by === q.id, text: m.text, time: m.time}))});
@@ -1472,7 +1473,7 @@ function drawBoard() {
   const bt = (d, i, t) => `<button type="button" class="link" data-do="${d}" data-i="${i}">${t}</button>`;
   $("reqL").innerHTML = board.requests.map((r, i) => `<div class="edit"><b>${esc(r.kind)}: ${esc(r.name)}</b><span class="mute">${esc(r.time)}${r.phone ? ", " + esc(r.phone) : ""}</span><p class="msg">${esc(r.message)}</p><div class="row">${r.phone ? `<a href="tel:${esc(r.phone)}" style="color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center">Call</a>` : ""}${bt("done", i, "Mark as handled")}</div></div>`).join("") || '<p class="mute">No open requests.</p>';
   $("givL").innerHTML = board.giving.map((g, i) => `<div class="edit"><b>${esc(g.name)}: ${esc(naira(g.amount))}</b><span class="mute">Sent ${esc(nice(g.on))} to ${esc(g.account)}${g.note ? ". " + esc(g.note) : ""}</span><span>${g.status === "reported" ? "Not checked yet" : g.status === "received" ? "Received" : "Not seen in the account"}</span>${g.status === "reported" ? `<div class="row">${bt("received", i, "Received")}${bt("not seen", i, "Not seen")}</div>` : ""}</div>`).join("") || '<p class="mute">No reports yet.</p>';
-  drawTeens(); drawAllBdays(); drawComing(); drawBoardAsks();
+  drawTeens(); drawAllBdays(); drawComing(); drawBoardAsks(); drawSignups();
   $("pushNote").textContent = board.push ? "Goes to every phone that turned notifications on." : "Not set up yet. See step 4 in SETUP.md.";
   $("mPush").disabled = !board.push; if (!board.push) $("mPush").checked = false;
   $("mailNote").textContent = "Free Gmail can send about " + board.mailLeft + " more emails today.";
@@ -1533,6 +1534,16 @@ document.querySelector("[data-p=asks]").onclick = async e => {
   if (await lead("answer", {ask, text, everyone: a === "all"}, "qsMsg")) { $("qsMsg").textContent = "Answered."; refresh(); } else b.disabled = false;
   $("qsMsg").scrollIntoView({block: "center"});
 };
+// Super admin only: who registered, in order
+let suMore = false;
+function drawSignups() {
+  const l = board.signups; $("givBox").hidden = !board.who.admin; $("suBox").hidden = !board.who.admin || !l; if (!l) return;
+  const now = new Date(), t = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  $("suSum").textContent = l.length + " registered, " + l.filter(s => s.time.startsWith(t)).length + " today. " + l.filter(s => s.been).length + " have checked in at a service.";
+  $("suL").innerHTML = l.slice(0, suMore ? l.length : 20).map((s, i) => `<li><span><b>${i + 1}. ${esc(s.name)}</b><br><span class="mute">${esc(s.phone)}. ${esc(nice(s.time.slice(0, 10)))}${esc(s.time.slice(10))}${s.same ? "<br>Same number as " + s.same : ""}</span></span><span class="mute">${s.been ? "Has come" : "Not come yet"}</span></li>`).join("") || '<li class="mute">No one yet.</li>';
+  $("suAll").hidden = l.length <= 20; $("suAll").textContent = suMore ? "Show the first 20" : "Show all " + l.length;
+}
+$("suAll").onclick = () => { suMore = !suMore; drawSignups(); };
 let comingKey = "";
 function drawComing() {
   const l = board.coming || [], key = JSON.stringify(l) + !!board.coming;
