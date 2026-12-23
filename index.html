@@ -728,6 +728,7 @@ function startPush() {
   const base = location.pathname.replace(/[^/]*$/, "");
   window.OneSignalDeferred = [async OS => {
     await OS.init({appId: h.push, serviceWorkerPath: base.slice(1) + "OneSignalSDKWorker.js", serviceWorkerParam: {scope: base}});
+    OS.Notifications.setDefaultUrl(location.origin + base); // a tapped notification opens the app
     if (me) OS.login(me.id);
     OS.Notifications.addEventListener("permissionChange", drawPush);
   }];
