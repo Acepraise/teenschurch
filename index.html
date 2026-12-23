@@ -561,7 +561,7 @@ nav .dot{position:absolute;top:10px;right:9px;width:9px;height:9px;border-radius
 .talk{display:flex;flex-direction:column;gap:10px;height:clamp(190px,100dvh - 540px,560px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 0;border-radius:14px}
 .talk>p{margin:auto;text-align:center}
 .say1{max-width:86%;align-self:flex-start;padding:9px 6px 9px 14px;border-radius:18px 18px 18px 5px;background:var(--glass2);border:1px solid var(--edge);display:grid;grid-template-columns:1fr auto;column-gap:2px;align-items:start}
-.say1.mine{align-self:flex-end;border-radius:18px 18px 5px 18px;background:color-mix(in srgb,var(--main) 72%,#09090b)}.say1.flag{border-color:#ff5a50}
+.say1.mine{align-self:flex-end;border-radius:18px 18px 5px 18px;background:color-mix(in srgb,var(--main) 72%,#09090b)}.say1.flag{border-color:#ff5a50}.say1.wait{opacity:.75}
 .say1 b{font-size:14px}.say1 time{font-size:12px;color:#c4c4cc;font-weight:400;margin-left:8px}.say1 p{grid-column:1;overflow-wrap:anywhere;padding-right:8px}
 .say1 .more{grid-column:2;grid-row:1/3;min-height:40px;width:38px;padding:0;background:none;color:inherit;font-size:20px;line-height:1}
 .say1 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 20px}.say1 .tag{margin-left:8px}
@@ -688,7 +688,7 @@ const STORM = '<i class="spin" aria-hidden="true"></i>Calming the storm';
 let waiting = 0, buttons = 0;
 // Checks that run by themselves stay silent. Everything else says it is working
 async function call(action, data = {}) {
-  if (/^(board|chat|chatAll|picture|face|faceSee)$/.test(action) || (action === "home" && home)) return send(action, data);
+  if (/^(board|chat|chatAll|say|tell|picture|face|faceSee)$/.test(action) || (action === "home" && home)) return send(action, data);
   const t = setTimeout(() => { if (!buttons) { $("storm").innerHTML = STORM; $("storm").hidden = false; } }, 500);
   waiting++;
   try { return await send(action, data); } finally { clearTimeout(t); if (!--waiting) $("storm").hidden = true; }
@@ -1064,7 +1064,6 @@ function drawBdays() {
 $("bdNow").onclick = e => { const b = e.target.closest("[data-wish]"); if (!b) return; nav("chat"); $("chText").value = "Happy birthday " + b.dataset.wish + "! God bless you."; $("chText").focus(); };
 
 /* Chat. One room, no private messages. The phone asks for new messages while the page is open */
-let chatTimer = 0;
 const clock = t => { const [d, c] = String(t).split(" "); return d === day(0) ? c : nice(d) + ", " + c; };
 const waitHere = '<p class="mute">' + STORM + "</p>";
 function talk(box, list, acts) {
@@ -1072,27 +1071,84 @@ function talk(box, list, acts) {
   if (el.dataset.key === key) return;
   const low = !el.dataset.key || el.scrollHeight - el.scrollTop - el.clientHeight < 80;
   el.dataset.key = key;
-  el.innerHTML = list.map(m => `<div class="say1${m.mine ? " mine" : ""}${m.flag ? " flag" : ""}" data-m="${esc(m.id)}"><div><b>${m.mine ? "You" : esc(m.name)}</b>${m.leader ? '<span class="tag">Leader</span>' : ""}${m.flag ? '<span class="tag">Reported</span>' : ""}<time>${esc(clock(m.time))}</time></div><p>${esc(m.text)}</p><button type="button" class="more" aria-label="Options for this message" aria-expanded="false">&#8942;</button><div class="acts" hidden>${acts(m).map(([a, t]) => `<button type="button" class="link" data-a2="${a}">${t}</button>`).join("")}</div></div>`).join("") || '<p class="mute">No messages yet. Say hello.</p>';
+  el.innerHTML = list.map(m => `<div class="say1${m.mine ? " mine" : ""}${m.flag ? " flag" : ""}${m.wait ? " wait" : ""}" data-m="${esc(m.id)}"><div><b>${m.mine ? "You" : esc(m.name)}</b>${m.leader ? '<span class="tag">Leader</span>' : ""}${m.flag ? '<span class="tag">Reported</span>' : ""}<time>${m.wait ? "Sending" : m.fail ? "Not sent" : esc(clock(m.time))}</time></div><p>${esc(m.text)}</p><button type="button" class="more" aria-label="Options for this message" aria-expanded="false">&#8942;</button><div class="acts" hidden>${acts(m).map(([a, t]) => `<button type="button" class="link" data-a2="${a}">${t}</button>`).join("")}</div></div>`).join("") || '<p class="mute">No messages yet. Say hello.</p>';
   el.querySelectorAll(".say1").forEach(x => { if (!x.querySelector(".acts").children.length) x.querySelector(".more").remove(); });
   if (low) el.scrollTop = el.scrollHeight;
 }
 const openActs = e => { const b = e.target.closest(".more"); if (!b) return false; const a = b.parentNode.querySelector(".acts"); a.hidden = !a.hidden; b.setAttribute("aria-expanded", !a.hidden); if (!a.hidden) a.scrollIntoView({block: "nearest"}); return true; };
+// One room on screen, for teens and for leaders. Your own message shows at once and is sent in the background,
+// one at a time and in order. New messages are fetched every 2 seconds, or every 8 when nobody has written for 2 minutes
+function room(o) {
+  let list = [], out = [], note = "", n = 0, epoch = 0, run = 0, sending = false, last = "", fresh = 0;
+  const box = $(o.text), pause = ms => new Promise(r => setTimeout(r, ms));
+  const draw = () => {
+    talk(o.list, [...list, ...out.map(x => ({...o.mine(), id: x.id, text: x.text, time: "", wait: !x.failed, fail: x.failed}))], m => m.fail ? [["again", "Try again"], ["drop", "Delete"]] : m.wait ? [] : o.acts(m));
+  };
+  const pump = async () => {
+    if (sending) return; sending = true;
+    for (let x; (x = out.find(i => !i.failed)); ) {
+      x.seen = new Set(list.map(m => m.id));
+      let r;
+      for (let t = 0; ; t++) {
+        // On a dead network, stop waiting after 25 seconds and offer to try again
+        r = await Promise.race([o.write(x.text), pause(25000).then(() => ({error: OFFLINE, offline: true}))]);
+        if (t < 3 && /^Slow down/.test(r.error || "")) await pause(2500); else break;
+      }
+      epoch++;
+      if (!out.includes(x)) { if (r.ok) o.show(r); continue; }
+      if (r.offline) { x.failed = true; draw(); continue; }
+      out = out.filter(i => i !== x);
+      if (!r.ok) { note = r.error; if (!box.value) box.value = x.text; draw(); }
+      o.show(r);
+    }
+    sending = false;
+  };
+  const me = {
+    note: () => note,
+    got(l) {
+      const id = l.length ? l[l.length - 1].id : ""; if (id !== last) { last = id; fresh = Date.now(); }
+      // The network can drop the answer after the message was saved. If it is in the list, it was sent
+      const used = new Set();
+      out = out.filter(x => { const m = x.seen && l.find(m => !used.has(m.id) && !x.seen.has(m.id) && o.own(m) && m.text === x.text); if (m) used.add(m.id); return !m; });
+      list = l; draw();
+    },
+    // An answer that left before your last message was saved is out of date, so it is not shown
+    async load() { const e = epoch, k = run, r = await o.read(); if (e === epoch && k === run) o.show(r); },
+    start() {
+      const k = ++run; fresh = Date.now();
+      (async () => { while (k === run) { if (!document.hidden) await me.load(); await pause(Date.now() - fresh < 120000 ? 2000 : 8000); } })();
+    },
+    stop() { run++; },
+    changed() { epoch++; },
+    reset() { run++; epoch++; list = []; out = []; note = ""; last = ""; box.value = ""; $(o.list).innerHTML = ""; delete $(o.list).dataset.key; },
+    // Try again, or throw away, a message that was not sent
+    act(a, id) { const x = out.find(i => i.id === id); if (!x) return; if (a === "drop") out = out.filter(i => i !== x); else x.failed = false; draw(); pump(); }
+  };
+  $(o.form).onsubmit = e => {
+    e.preventDefault();
+    // Tidied the same way as in the Sheet, so the two can be matched
+    const text = box.value.replace(/\s+/g, " ").trim().replace(/^[=+\-@]+/, "").slice(0, 300); box.focus(); if (!text) return;
+    note = ""; $(o.err).textContent = ""; box.value = ""; fresh = Date.now();
+    out.push({id: "out" + ++n, text}); draw(); $(o.list).scrollTop = $(o.list).scrollHeight; buzz(8); pump();
+  };
+  return me;
+}
 function showChat(r) {
   if (r.unknown) { logout(); return; }
   if (!r.ok) { $("chErr").textContent = r.error === "Unknown request." ? "The chat is not ready yet. Check back soon." : r.error; if (!$("chList").dataset.key) $("chList").innerHTML = ""; return; }
-  $("chErr").textContent = ""; $("chForm").hidden = !r.open;
-  talk("chList", r.list, m => m.mine ? [["unsay", "Delete"]] : m.leader ? [] : [["flag", "Report"]]);
-  if (!r.open) $("chErr").textContent = "The chat is paused. A leader will open it again.";
+  $("chForm").hidden = !r.open; $("chErr").textContent = r.open ? teenRoom.note() : "The chat is paused. A leader will open it again.";
+  teenRoom.got(r.list);
   const last = r.list.length ? r.list[r.list.length - 1].id : ""; save("chatSeen", last); if (home && home.chat) home.chat.last = last; $("chatDot").hidden = true;
 }
-async function loadChat() { if (me && !document.hidden && !$("v-chat").hidden) showChat(await call("chat", {id: me.id, key: me.key})); }
-$("chForm").onsubmit = e => { e.preventDefault(); const text = $("chText").value.trim(); if (!text) return $("chText").focus();
-  busy(e.target, async () => { const r = await call("say", {id: me.id, key: me.key, text}); if (r.ok) { $("chText").value = ""; $("chList").scrollTop = $("chList").scrollHeight; } showChat(r); }); };
+const teenRoom = room({list: "chList", form: "chForm", text: "chText", err: "chErr", mine: () => ({mine: true}), own: m => m.mine, show: r => { if (me) showChat(r); },
+  read: () => call("chat", {id: me.id, key: me.key}), write: text => me ? call("say", {id: me.id, key: me.key, text}) : Promise.resolve({unknown: true}),
+  acts: m => m.mine ? [["unsay", "Delete"]] : m.leader ? [] : [["flag", "Report"]]});
 $("chList").onclick = async e => {
   if (openActs(e)) return;
   const b = e.target.closest("[data-a2]"); if (!b) return; const what = b.dataset.a2;
+  if (what === "again" || what === "drop") return teenRoom.act(what, b.closest("[data-m]").dataset.m);
   if (!sure(b, what === "flag" ? "Tap again to report" : "Tap again to delete")) return;
-  const r = await call(what, {id: me.id, key: me.key, msg: b.closest("[data-m]").dataset.m});
+  const r = await call(what, {id: me.id, key: me.key, msg: b.closest("[data-m]").dataset.m}); teenRoom.changed();
   if (what === "flag" && r.ok) { delete b.dataset.sure; b.parentNode.innerHTML = '<span class="mute">Reported. A leader will look at it.</span>'; } else showChat(r);
 };
 $("chLogin").onclick = () => { afterLogin = "chat"; authMode = "in"; nav("today"); };
@@ -1201,7 +1257,7 @@ async function signedIn(r) {
 }
 function logout() {
   me = null; save("me", null); play = null; faces = {}; save("faces", null); if (home) home.birthdays = []; if (home) { home.me = null; home.mine = null; if (home.quiz) home.quiz.mine = null; }
-  $("chList").innerHTML = ""; delete $("chList").dataset.key;
+  teenRoom.reset();
   if (window.OneSignalDeferred && window.OneSignalDeferred.push) window.OneSignalDeferred.push(OS => OS.logout());
   draw();
 }
@@ -1377,15 +1433,15 @@ function tab(k) {
   if (k === "words") { const l = looks(); for (const w of WORDS) $("w" + w[0].toUpperCase() + w.slice(1)).value = l[w]; $("wordMsg").textContent = ""; }
   if (k === "leaders") $("ldMsg").textContent = "";
   leadTab = k; if (board && k === "bdays") { $("bdMsg").textContent = ""; bdayFaces(); }
-  if (board && k === "top") loadTop(); if (board && k === "chat") { if (!$("lcList").dataset.key) $("lcList").innerHTML = waitHere; loadLead(); } if (board && k === "quiz") loadQuizzes(); if (k === "music") fillMusic();
+  if (board && k === "top") loadTop(); if (board && k === "chat") { if (!$("lcList").dataset.key) $("lcList").innerHTML = waitHere; leadRoom.start(); } else leadRoom.stop(); if (board && k === "quiz") loadQuizzes(); if (k === "music") fillMusic();
   if (k === "teens") { $("teenMsg").textContent = ""; if (board) lead("board"); }
 }
 $("tabs").onclick = e => { const k = e.target.dataset.t; if (k) tab(k); };
 
 /* Leaderboard, chat room, quiz and music tabs */
 let leadTab = "service", tops = null, topWhich = "month";
-async function boss(action, data, box) {
-  const r = await call(action, {pin, ...data});
+const boss = async (action, data, box) => bossed(await call(action, {pin, ...data}), box);
+function bossed(r, box) {
   if (r.pin) { board = null; drawBoard(); tab("service"); $("pinErr").textContent = r.error; return null; }
   $(box).textContent = r.ok ? "" : r.error === "Unknown request." ? "This needs the new Code.gs. See SETUP.md." : r.error;
   return r.ok ? r : null;
@@ -1400,17 +1456,20 @@ $("topTabs").onclick = e => { if (e.target.dataset.w) { topWhich = e.target.data
 function showLead(r) {
   if (!r) return;
   $("lcState").textContent = r.open ? "The chat is open." : "The chat is paused. Teens can read it but cannot write."; $("lcOpen").textContent = r.open ? "Pause the chat" : "Open the chat"; $("lcOpen").dataset.open = r.open ? "" : "1";
-  talk("lcList", r.list, m => [["cut", "Delete"], ...(m.flag ? [["keep", "Keep it"]] : []), ...(m.leader ? [] : [["mute", "Stop them chatting"]])]);
+  leadRoom.got(r.list);
   $("lcMuted").innerHTML = r.muted.map(m => `<div class="edit"><b>${esc(m.name)}</b><span class="mute">Stopped by ${esc(m.by)}</span><div class="row"><button type="button" class="link" data-un="${esc(m.id)}">Let them chat again</button></div></div>`).join("") || '<p class="mute">Nobody. Everyone can chat.</p>';
 }
-const loadLead = async () => showLead(await boss("chatAll", {}, "lcErr"));
-$("lcForm").onsubmit = e => { e.preventDefault(); const text = $("lcText").value.trim(); if (!text) return $("lcText").focus(); busy(e.target, async () => { const r = await boss("tell", {text}, "lcErr"); if (r) { $("lcText").value = ""; $("lcList").scrollTop = $("lcList").scrollHeight; } showLead(r); }); };
+const leadRoom = room({list: "lcList", form: "lcForm", text: "lcText", err: "lcErr", mine: () => ({leader: true, name: board && board.who.admin ? "Teens Church" : board ? board.who.name : ""}), own: m => m.leader,
+  show: r => { if (!board) return; const x = bossed(r, "lcErr"); if (x) { $("lcErr").textContent = leadRoom.note(); showLead(x); } },
+  read: () => call("chatAll", {pin}), write: text => call("tell", {pin, text}),
+  acts: m => [["cut", "Delete"], ...(m.flag ? [["keep", "Keep it"]] : []), ...(m.leader ? [] : [["mute", "Stop them chatting"]])]});
 $("lcOpen").onclick = async e => showLead(await boss("chatOpen", {open: !!e.target.dataset.open}, "lcErr"));
 $("lcList").onclick = async e => {
   if (openActs(e)) return;
   const b = e.target.closest("[data-a2]"); if (!b) return; const a = b.dataset.a2;
+  if (a === "again" || a === "drop") return leadRoom.act(a, b.closest("[data-m]").dataset.m);
   if (a !== "keep" && !sure(b, a === "cut" ? "Tap again to delete" : "Tap again. This also deletes the message")) return;
-  showLead(await boss(a === "keep" ? "cut" : a, {msg: b.closest("[data-m]").dataset.m, keep: a === "keep"}, "lcErr"));
+  const r = await boss(a === "keep" ? "cut" : a, {msg: b.closest("[data-m]").dataset.m, keep: a === "keep"}, "lcErr"); leadRoom.changed(); showLead(r);
 };
 $("lcMuted").onclick = async e => { const b = e.target.closest("[data-un]"); if (b) showLead(await boss("unmute", {member: b.dataset.un}, "lcErr")); };
 
@@ -1564,10 +1623,11 @@ function go(v, focus) {
   for (const x of ["home", "today", "ask", "chat", "quiz", "sermons", "give", "leaders"]) $("v-" + x).hidden = x !== v;
   if (v === "ask" && !me) { go("home"); return; }
   document.querySelectorAll("nav button").forEach(b => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  clearInterval(timer); clearInterval(chatTimer); paint(looks());
-  if (v === "chat" && me) { if (!$("chList").dataset.key) $("chList").innerHTML = waitHere; loadChat(); chatTimer = setInterval(loadChat, 8000); }
+  clearInterval(timer); teenRoom.stop(); leadRoom.stop(); paint(looks());
+  if (v === "chat" && me) { if (!$("chList").dataset.key) $("chList").innerHTML = waitHere; teenRoom.start(); }
   if (v === "quiz") drawQuiz();
-  if (v === "leaders") timer = setInterval(() => { if (board && API && !document.hidden) { lead("board"); if (leadTab === "chat") loadLead(); } }, 15000);
+  if (v === "leaders" && board && leadTab === "chat") leadRoom.start();
+  if (v === "leaders") timer = setInterval(() => { if (board && API && !document.hidden) { lead("board"); } }, 15000);
   if (v === "leaders" && board && document.querySelector("[data-t=look]").getAttribute("aria-pressed") === "true") tryLook();
   if (focus) scrollTo(0, 0);
   slide();
