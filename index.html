@@ -364,6 +364,11 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
           <p class="mute" id="mailNote"></p>
           <p class="good" id="msgMsg" role="status"></p><button>Send</button></form>
         <p class="mute">For chatting, use the Chat tab. Keep notifications for things that matter, or teens will turn them off.</p></section>
+      <section class="wrap stack" id="remBox" hidden><h2>Saturday reminder</h2><p class="mute">A phone notification with the title "Service is tomorrow", sent by itself on Saturday evening.</p>
+        <form id="remForm" class="stack">
+          <div><label for="remW">When</label><select id="remW"><option value="on">Every Saturday</option><option value="skip"></option><option value="off">Do not send it</option></select></div>
+          <div><label for="remT">Message</label><textarea id="remT" rows="3" maxlength="200"></textarea></div>
+          <p class="good" id="remMsg" role="status"></p><button>Save the reminder</button></form></section>
     </div>
     <div data-p="sermons">
       <section class="wrap stack"><h2 id="serH">Post a sermon</h2>
@@ -609,7 +614,8 @@ const demoCard = () => {
   return {name: demo.me.name, id: demo.me.id, here: demo.me.here, streak: p.length - 1 - p.lastIndexOf(0), punches: p.slice(-8).map(Boolean)};
 };
 const demoWho = pin => pin === "123456" ? {name: "Super admin", admin: true} : demo.leaders.filter(l => l.pin === pin).map(l => ({name: l.name, admin: false}))[0];
-const demoBoard = q => ({ok: true, who: demoWho(q.pin), leaders: demo.leaders.map(l => ({name: l.name, added: l.added, email: l.email})), log: demo.log, requests: demo.requests, giving: demo.giving, teens: demo.teens, push: false, mailLeft: 100, service: demo.svc, here: demo.here, members: demo.members.map(name => ({name})), missing: [{name: "Kemi Sample", phone: "0800 555 0100"}]});
+const demoRemind = () => { const d = new Date(), next = day(6 - d.getDay()); return {mode: "on", next, sent: false, text: "Sundays, 8:30 AM. Come, and bring a friend.", ...demo.remind}; };
+const demoBoard = q => ({ok: true, reminder: demoRemind(), who: demoWho(q.pin), leaders: demo.leaders.map(l => ({name: l.name, added: l.added, email: l.email})), log: demo.log, requests: demo.requests, giving: demo.giving, teens: demo.teens, push: false, mailLeft: 100, service: demo.svc, here: demo.here, members: demo.members.map(name => ({name})), missing: [{name: "Kemi Sample", phone: "0800 555 0100"}]});
 const demoSave = (k, q, r) => q.title ? (q.row === undefined ? demo[k].unshift(r) : demo[k][q.row] = r, {ok: true}) : {error: "Give it a title."};
 const short1 = n => { const p = n.trim().split(/\s+/); return p[0] + (p[1] ? " " + p[p.length - 1][0].toUpperCase() + "." : ""); };
 const demoChat = q => ({ok: true, open: demo.chatOpen, list: demo.chat.map(m => ({id: m.id, name: m.by === "leader" ? m.full : short1(m.full), leader: m.by === "leader", mine: m.by === q.id, text: m.text, time: m.time}))});
@@ -623,6 +629,7 @@ const demoQuiz = () => {
 const demoBdays = () => demo.teens.map(t => ({name: short1(t.name), date: t.birthday, days: toBday(t.birthday), photo: t.photo || "", mine: t.name === demo.me.name})).filter(b => b.days >= 0 && b.days <= 30).sort((a, b) => a.days - b.days);
 const demoQuizzes = () => ({ok: true, list: demo.quizzes.map(z => ({...z, open: z.on, questions: z.questions.length}))});
 const fake = {
+  remind: q => !q.text ? {error: "Write the message first."} : (demo.remind = {mode: q.mode, text: q.text}, {ok: true, reminder: demoRemind()}),
   face: q => ({ok: true, data: demo.faces[q.photo] || ""}), faceSee: q => fake.face(q),
   faceSave: q => { const t = demo.teens.find(x => x.id === q.member); t.photo = q.data ? "p" + Date.now() : ""; demo.faces[t.photo] = q.data; return {ok: true, board: demoBoard(q)}; },
   chat: demoChat, chatAll: demoChatAll,
@@ -1433,7 +1440,7 @@ function tab(k) {
   if (k === "words") { const l = looks(); for (const w of WORDS) $("w" + w[0].toUpperCase() + w.slice(1)).value = l[w]; $("wordMsg").textContent = ""; }
   if (k === "leaders") $("ldMsg").textContent = "";
   leadTab = k; if (board && k === "bdays") { $("bdMsg").textContent = ""; bdayFaces(); }
-  if (board && k === "top") loadTop(); if (board && k === "chat") { if (!$("lcList").dataset.key) $("lcList").innerHTML = waitHere; leadRoom.start(); } else leadRoom.stop(); if (board && k === "quiz") loadQuizzes(); if (k === "music") fillMusic();
+  if (board && k === "top") loadTop(); if (board && k === "chat") { if (!$("lcList").dataset.key) $("lcList").innerHTML = waitHere; leadRoom.start(); } else leadRoom.stop(); if (board && k === "quiz") loadQuizzes(); if (k === "music") fillMusic(); if (board && k === "message") fillRemind();
   if (k === "teens") { $("teenMsg").textContent = ""; if (board) lead("board"); }
 }
 $("tabs").onclick = e => { const k = e.target.dataset.t; if (k) tab(k); };
@@ -1499,6 +1506,18 @@ $("lqForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
   e.target.reset(); $("lqQs").innerHTML = ""; showQuizzes(r); $("lqMsg").textContent = "The quiz is on. Teens can play it now."; refresh();
 }); };
 $("lqList").onclick = async e => { const b = e.target.closest("[data-z]"); if (!b || !sure(b, b.dataset.do === "quizEnd" ? "Tap again to end it" : "Tap again to remove")) return; const r = await boss(b.dataset.do, {quiz: b.dataset.z}, "lqMsg"); if (r) { showQuizzes(r); refresh(); } };
+
+// Filled when the tab opens, not on every check, so nobody's typing is lost
+function fillRemind() {
+  const r = board.reminder; $("remBox").hidden = !r; if (!r) return;
+  $("remW").options[1].textContent = "Skip " + nice(r.next) + ", then carry on"; $("remW").value = r.mode; $("remT").value = r.text;
+  $("remMsg").textContent = !board.push ? "Phone notifications are not set up yet." : r.sent ? "This week's reminder has been sent." : "";
+}
+$("remForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  const r = await boss("remind", {mode: $("remW").value, text: $("remT").value.trim()}, "remMsg"); if (!r) return;
+  board.reminder = r.reminder; fillRemind();
+  $("remMsg").textContent = r.reminder.mode === "off" ? "Saved. No reminder will go out." : r.reminder.mode === "skip" ? "Saved. Nothing goes out on " + nice(r.reminder.next) + "." : r.reminder.sent ? "Saved. This week's has already gone, so it starts next Saturday." : "Saved. The next one goes out on " + nice(r.reminder.next) + ".";
+}); };
 
 function fillMusic() { const m = home && home.music; $("muE").value = m ? m.every : "week"; $("muT").value = m ? m.title : ""; $("muA").value = m ? m.artist : ""; $("muL").value = m ? m.link : ""; $("muOff").hidden = !m; $("muMsg").textContent = ""; }
 $("muForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => { const r = await boss("music", {every: $("muE").value, title: $("muT").value.trim(), artist: $("muA").value.trim(), link: $("muL").value.trim()}, "muMsg"); if (r) { await refresh(); fillMusic(); $("muMsg").textContent = "Saved. It is on the homepage now."; } }); };
