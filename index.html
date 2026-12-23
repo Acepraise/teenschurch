@@ -84,7 +84,10 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
 .visit{display:grid;gap:24px;padding-top:40px;padding-bottom:40px}.visit dl{display:grid;gap:18px;margin:0}
 .visit dt{color:var(--mute);font-size:14px}.visit dd{margin:2px 0 0;font-size:18px;font-weight:600}.visit a{color:inherit;text-underline-offset:4px}
 #flyerTop{margin:0;padding:4px 0 28px;display:grid;gap:12px;justify-items:center}
-.pic #flyer{width:100%;max-width:420px;aspect-ratio:auto;object-fit:contain;border-radius:16px;margin:0;box-shadow:0 14px 34px #0005}
+#flyRow{display:flex;gap:10px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:center;border-radius:18px}#flyRow::-webkit-scrollbar{display:none}
+.fly{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;display:grid;gap:10px;margin:0}.many .fly{flex-basis:91%}.pic .fly img{width:100%;max-height:72vh;aspect-ratio:auto;object-fit:contain;border-radius:18px;margin:0}.fly figcaption{font-weight:700;font-size:18px;text-align:center;overflow-wrap:anywhere}
+#flyDots{display:flex;justify-content:center}#flyDots button{all:unset;box-sizing:border-box;width:36px;height:44px;display:grid;place-items:center;cursor:pointer}#flyDots i{width:8px;height:8px;border-radius:9px;background:var(--ink);opacity:.35;transition:width .2s,opacity .2s}#flyDots [aria-current=true] i{width:22px;opacity:1}#flyDots button:focus-visible{outline:2px solid var(--ink);border-radius:12px}
+.news{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--line)}.news:first-child{border-top:0;padding-top:0}.news h3,.news p{margin:0;overflow-wrap:anywhere}.news p{white-space:pre-line}
 #flyerTop .mute{color:inherit;min-height:0}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:24px}
 .quick>*{display:grid;align-content:start;justify-items:start;gap:4px;text-align:left;min-height:126px;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--main) 10%,var(--bg));color:var(--ink);font:500 14px/1.35 Inter,system-ui,sans-serif;text-decoration:none;border:1.5px solid color-mix(in srgb,var(--main) 22%,var(--bg))}
@@ -110,8 +113,9 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
 <div id="v-home">
   <div class="front"><div class="wide">
     <div class="say"><span class="chip live" id="liveChip" hidden></span><h1 id="front">CAC Agbala Itura Teens Church</h1><p id="welcome"></p><div class="chips" id="chips"></div><hr>
-      <div class="row"><button id="goIn">Check in</button><button class="alt" id="goSer">Hear a sermon</button></div></div>
-    <div class="pic"><figure id="flyerTop" hidden><img id="flyer" alt="Flyer for our next event"><button class="alt" id="shareFly">Share flyer, invite a friend</button><p class="mute" id="shareMsg" role="status"></p></figure><img id="hero" alt="Our teens church" hidden>
+      <div class="row"><button id="goIn">Check in</button><button class="alt" id="goSer">Hear a sermon</button></div>
+      <div id="arrive" class="stack" hidden><p id="arMsg" role="status"></p><button class="alt" id="arOn" style="justify-self:start">Turn on automatic check-in</button></div></div>
+    <div class="pic"><figure id="flyerTop" hidden><div id="flyRow" tabindex="0" role="group" aria-label="What is coming up"></div><div id="flyDots" hidden></div><button class="alt" id="shareFly">Share flyer, invite a friend</button><p class="mute" id="shareMsg" role="status"></p></figure><img id="hero" alt="Our teens church" hidden>
       <svg id="art" viewBox="0 0 400 420" role="img" aria-label="A glowing church window">
         <defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--main)"/></linearGradient>
           <radialGradient id="gl"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
@@ -124,6 +128,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
         <ellipse cx="200" cy="404" rx="150" ry="10" fill="#000" opacity=".55"/>
       </svg></div>
   </div></div>
+  <div class="wide cols" id="annBox" hidden><div><h2>Announcements</h2><div id="annL"></div></div></div>
   <div class="wide cols x" id="dayBox">
     <div id="verseBox"><p class="mute">Verse of the day</p><blockquote id="verse"></blockquote><b id="verseRef"></b></div>
     <div id="readBox"><p class="mute" id="rdTag"></p><h2 id="rdRef"></h2><p id="rdText"></p><button id="rdGo">Read it</button></div>
@@ -347,6 +352,15 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
         <p class="good" id="qsMsg" role="status"></p><div id="qsOpen"></div></section>
       <section class="wrap stack"><h2>Answered</h2><div id="qsDone"></div></section>
     </div>
+    <div data-p="news">
+      <section class="wrap stack"><h2>New announcement</h2><p class="mute">Anyone who opens the site can read it, so leave out private details about a teen.</p>
+        <form id="nwForm" class="stack"><div><label for="nwT">Title</label><input id="nwT" maxlength="80"></div>
+          <div><label for="nwM">Announcement</label><textarea id="nwM" rows="5" maxlength="600"></textarea></div>
+          <div><label for="nwU">Last day to show it (you can leave this empty)</label><input id="nwU" type="date"></div>
+          <label class="check"><input type="checkbox" id="nwP"> Also send it as a phone notification</label>
+          <p class="good" id="nwMsg" role="status"></p><button>Post announcement</button></form></section>
+      <section class="wrap stack"><h2>On the homepage now</h2><div id="nwL"></div></section>
+    </div>
     <div data-p="top">
       <section class="wrap stack"><h2>Leaderboard</h2><p class="mute">Ranked by how many days each teen opened the app. Opening it many times in one day counts once.</p>
         <div class="tabs" id="topTabs"><button type="button" data-w="month" aria-pressed="true">This month</button><button type="button" data-w="all" aria-pressed="false">All time</button></div>
@@ -436,9 +450,13 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
           <div><label for="wWhatsapp">WhatsApp group invite link</label><input id="wWhatsapp" inputmode="url" maxlength="200"></div>
           <div class="two"><div><label for="wPhone">Phone people can call</label><input id="wPhone" inputmode="tel" maxlength="20"></div><div><label for="wInstagram">Instagram username</label><input id="wInstagram" maxlength="31" autocapitalize="off"></div></div>
           <p class="good" id="wordMsg" role="status"></p><button>Save homepage</button></form></section>
+      <section class="wrap stack"><h2>Photo cards</h2><p class="mute">Flyers at the top of the homepage. Up to 5, newest first. People swipe through them.</p>
+        <form id="flyForm" class="stack"><div><label for="flyT">What is it for?</label><input id="flyT" maxlength="80" placeholder="Youth picnic"></div>
+          <div><label for="flyU">Last day to show it (you can leave this empty)</label><input id="flyU" type="date"></div>
+          <div><label for="flyF">Picture</label><input id="flyF" type="file" accept="image/*"></div>
+          <p class="good" id="flyMsg" role="status"></p><button>Add photo card</button></form><div id="flyL"></div></section>
       <section class="wrap stack"><h2>Pictures</h2><p class="mute">Ask parents first before you use a photo that shows a teen's face.</p>
         <div><label for="fHero">Background photo (our church photos show until you upload another)</label><input id="fHero" type="file" accept="image/*"></div><img class="shot" id="sHero" alt="Current picture" hidden><button type="button" class="link" id="xHero" style="justify-self:start" hidden>Remove this picture</button>
-        <div><label for="fFlyer">Flyer for the next event</label><input id="fFlyer" type="file" accept="image/*"></div><img class="shot" id="sFlyer" alt="Current picture" hidden><button type="button" class="link" id="xFlyer" style="justify-self:start" hidden>Remove this picture</button>
         <div><label for="fLogo">Logo (the CAC logo shows until you upload another)</label><input id="fLogo" type="file" accept="image/*"></div><img class="shot" id="sLogo" alt="Current picture" hidden><button type="button" class="link" id="xLogo" style="justify-self:start" hidden>Remove this picture</button>
         <p class="good" id="picMsg" role="status"></p></section>
     </div>
@@ -544,7 +562,7 @@ section.wrap{padding:22px 20px;margin:14px auto 0;width:calc(100% - 32px)}
 @keyframes beat{0%{box-shadow:0 0 0 0 #16a34a99}70%{box-shadow:0 0 0 7px #16a34a00}100%{box-shadow:0 0 0 0 #16a34a00}}
 .say hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
 .pic{align-self:center}.pic svg{max-height:340px}
-#flyerTop{padding:14px;gap:12px}.pic #flyer{box-shadow:none;border-radius:18px;max-width:none}#flyerTop button{width:100%}
+#flyerTop{padding:14px;gap:12px;grid-template-columns:minmax(0,1fr)}#flyerTop button{width:100%}
 .quick{gap:12px;padding-top:14px}
 .quick>*{border-radius:22px;color:var(--ink);min-height:120px}.quick svg{stroke-width:1.7}
 .cols{gap:14px;padding-top:14px;padding-bottom:0}.cols>div{padding:22px 20px}
@@ -634,7 +652,7 @@ const demo = {
   music: {title: "Sample song", artist: "Sample singer", link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", every: "week"}, chatOpen: true, muted: [], days: {"Tolu Sample": 9, "Ayo Sample": 12, "Dami Sample": 4},
   chat: [{id: "1", by: "TC-015", full: "Ayo Sample", text: "Who is coming early on Sunday?", time: day(0) + " 08:10"}, {id: "2", by: "leader", full: "Sister Sample", text: "I will be there by 8. Come and help set up the chairs.", time: day(0) + " 08:12"}],
   quizzes: [{id: "Q1", title: "Bible bowl", prize: "a sample prize", closes: day(5), on: true, ranks: [], questions: [{q: "Who built the ark?", o: ["Moses", "Noah", "David", "Abraham"], a: 1}, {q: "Which giant did David defeat?", o: ["Goliath", "Samson", "Saul", "Og"], a: 0}, {q: "Where was Jesus born?", o: ["Nazareth", "Jerusalem", "Bethlehem", "Capernaum"], a: 2}]}],
-  accounts: [{bank: "Sample Bank", name: "Sample Teens Church Account", number: "0123456789"}, {bank: "Second Sample Bank", name: "Sample Teens Church Account", number: "9876543210"}], log: [], pictures: {logo: "", flyer: "", hero: ""}, data: {}, place: {lat: 7.3775, lng: 3.947, radius: 150}
+  accounts: [{bank: "Sample Bank", name: "Sample Teens Church Account", number: "0123456789"}, {bank: "Second Sample Bank", name: "Sample Teens Church Account", number: "9876543210"}], log: [], news: [{id: "n1", time: day(-1) + " 18:00", title: "Choir practice moved", text: "We now meet by 4 PM on Saturday.\nPlease tell a friend.", until: "", by: "Sister Sample"}], pictures: {logo: "", flyers: [], hero: ""}, data: {}, place: {lat: 7.3775, lng: 3.947, radius: 150}
 };
 const now = () => new Date().toLocaleTimeString("en-GB", {hour: "numeric", minute: "2-digit", hour12: true}).toUpperCase();
 const demoCard = () => {
@@ -643,7 +661,7 @@ const demoCard = () => {
 };
 const demoWho = pin => pin === "123456" ? {name: "Super admin", admin: true} : demo.leaders.filter(l => l.pin === pin).map(l => ({name: l.name, admin: false}))[0];
 const demoRemind = () => { const d = new Date(), next = day(6 - d.getDay()); return {mode: "on", next, sent: false, text: "Sundays, 8:30 AM. Come, and bring a friend.", ...demo.remind}; };
-const demoBoard = q => ({ok: true, signups: demoWho(q.pin).admin ? demo.teens.map((t, i) => ({name: t.name, phone: t.phone || "", time: day(0) + " 09:0" + i % 10 + ":00", been: i % 2 === 0, same: 0})) : [], questions: demo.asks.map(({mine, ...x}) => x), coming: demo.events.map(e => ({title: e.Title, date: e.Date, list: (e.yes || []).map(name => ({name, phone: "0800 555 0100"}))})), reminder: demoRemind(), who: demoWho(q.pin), leaders: demo.leaders.map(l => ({name: l.name, added: l.added, email: l.email})), log: demo.log, requests: demo.requests, giving: demoWho(q.pin).admin ? demo.giving : [], teens: demo.teens, push: false, mailLeft: 100, service: demo.svc, here: demo.here, members: demo.members.map(name => ({name})), missing: [{name: "Kemi Sample", phone: "0800 555 0100"}]});
+const demoBoard = q => ({ok: true, news: demo.news, signups: demoWho(q.pin).admin ? demo.teens.map((t, i) => ({name: t.name, phone: t.phone || "", time: day(0) + " 09:0" + i % 10 + ":00", been: i % 2 === 0, same: 0})) : [], questions: demo.asks.map(({mine, ...x}) => x), coming: demo.events.map(e => ({title: e.Title, date: e.Date, list: (e.yes || []).map(name => ({name, phone: "0800 555 0100"}))})), reminder: demoRemind(), who: demoWho(q.pin), leaders: demo.leaders.map(l => ({name: l.name, added: l.added, email: l.email})), log: demo.log, requests: demo.requests, giving: demoWho(q.pin).admin ? demo.giving : [], teens: demo.teens, push: false, mailLeft: 100, service: demo.svc, here: demo.here, members: demo.members.map(name => ({name})), missing: [{name: "Kemi Sample", phone: "0800 555 0100"}]});
 const demoSave = (k, q, r) => q.title ? (q.row === undefined ? demo[k].unshift(r) : demo[k][q.row] = r, {ok: true}) : {error: "Give it a title."};
 const short1 = n => { const p = n.trim().split(/\s+/); return p[0] + (p[1] ? " " + p[p.length - 1][0].toUpperCase() + "." : ""); };
 const demoChat = q => ({ok: true, open: demo.chatOpen, list: demo.chat.map(m => ({id: m.id, name: m.by === "leader" ? m.full : short1(m.full), leader: m.by === "leader", mine: m.by === q.id, text: m.text, time: m.time}))});
@@ -658,6 +676,9 @@ const demoBdays = () => demo.teens.map(t => ({name: short1(t.name), date: t.birt
 const demoQuizzes = () => ({ok: true, list: demo.quizzes.map(z => ({...z, open: z.on, questions: z.questions.length}))});
 const demoAsks = q => q.id ? {mine: demo.asks.filter(x => x.mine).map(x => ({text: x.text, time: x.time, answer: x.answer})), all: demo.asks.filter(x => x.status === "all").map(x => ({text: x.text, answer: x.answer}))} : {mine: [], all: []};
 const fake = {
+  flyerAdd: q => { const n = ["flyer", "flyer2", "flyer3", "flyer4", "flyer5"].find(k => !demo.pictures.flyers.some(f => f.slot === k)); if (!n) return {error: "There are already 5 photo cards. Remove one first."}; demo.data[n] = q.data; demo.pictures.flyers.unshift({slot: n, v: "v" + Date.now(), title: q.title, until: q.until}); return {ok: true}; },
+  newsAdd: q => !q.title.trim() ? {error: "Give the announcement a title."} : !q.text.trim() ? {error: "Write the announcement."} : (demo.news.unshift({id: "n" + Date.now(), time: day(0) + " " + now(), title: q.title, text: q.text, until: q.until, by: demoWho(q.pin).name}), {ok: true, push: "sent", board: demoBoard(q)}),
+  newsGone: q => (demo.news = demo.news.filter(n => n.id !== q.news), {ok: true, board: demoBoard(q)}),
   read: () => (demo.reading = demo.reading.today ? demo.reading : {today: true, streak: demo.reading.streak + 1, total: demo.reading.total + 1}, {ok: true, reading: demo.reading}),
   wonder: q => q.text.length < 5 ? {error: "Write your question first."} : (demo.asks.unshift({id: "a" + Date.now(), time: day(0), text: q.text, status: "open", answer: "", by: "", mine: true}), {ok: true, questions: demoAsks(q)}),
   answer: q => !q.text ? {error: "Write the answer first."} : (Object.assign(demo.asks.find(x => x.id === q.ask), {status: q.everyone ? "all" : "one", answer: q.text, by: demoWho(q.pin).name}), {ok: true, board: demoBoard(q)}),
@@ -685,7 +706,7 @@ const fake = {
   quizRemove: q => (demo.quizzes = demo.quizzes.filter(z => z.id !== q.quiz), demoQuizzes()),
   quizStart: q => (demo.began = Date.now(), {ok: true, questions: demo.quizzes[0].questions.map(({q, o}) => ({q, o}))}),
   quizSend: q => { const z = demo.quizzes[0], score = z.questions.filter((x, i) => x.a === q.answers[i]).length; z.ranks.push({name: demo.me.name, phone: "0800 555 0100", score, of: z.questions.length, seconds: Math.round((Date.now() - demo.began) / 1000)}); return {ok: true, score, of: z.questions.length, quiz: demoQuiz()}; },
-  home: q => ({ok: true, reading: demo.reading, questions: demoAsks(q), birthdays: q.id ? demoBdays() : [], music: demo.music, quiz: demoQuiz(), chat: {open: demo.chatOpen, last: (demo.chat[demo.chat.length - 1] || {}).id || ""}, known: !!q.id, service: demo.svc && {name: demo.svc.name}, give: demo.accounts, whatsapp: demo.look.whatsapp || "", push: "", mine: q.id ? {email: true, giving: demo.giving.filter(g => g.name === demo.me.name).map(g => ({amount: g.amount, on: g.on, status: g.status}))} : null, sermons: demo.sermons.map((r, row) => ({...r, row})), events: demo.events.map((r, row) => ({...r, row, key: row + "|" + r.Date, coming: (r.yes || []).length, mine: !!q.id && (r.yes || []).includes(demo.me.name)})), look: demo.look, pictures: {...demo.pictures}, place: demo.place, me: q.id ? demoCard() : null}),
+  home: q => ({ok: true, news: demo.news.map(({id, by, until, ...n}) => n), reading: demo.reading, questions: demoAsks(q), birthdays: q.id ? demoBdays() : [], music: demo.music, quiz: demoQuiz(), chat: {open: demo.chatOpen, last: (demo.chat[demo.chat.length - 1] || {}).id || ""}, known: !!q.id, service: demo.svc && {name: demo.svc.name}, give: demo.accounts, whatsapp: demo.look.whatsapp || "", push: "", mine: q.id ? {email: true, giving: demo.giving.filter(g => g.name === demo.me.name).map(g => ({amount: g.amount, on: g.on, status: g.status}))} : null, sermons: demo.sermons.map((r, row) => ({...r, row})), events: demo.events.map((r, row) => ({...r, row, key: row + "|" + r.Date, coming: (r.yes || []).length, mine: !!q.id && (r.yes || []).includes(demo.me.name)})), look: demo.look, pictures: {...demo.pictures}, place: demo.place, me: q.id ? demoCard() : null}),
   join: q => q.name.trim().length < 2 ? {error: "Type your full name."} : q.phone.replace(/\D/g, "").length < 10 ? {error: "Type a full phone number. A parent's number is fine."} : !/^\d{4}$/.test(q.pin) ? {error: "Choose a PIN of 4 numbers."}
     : (demo.me = {name: q.name.trim(), id: "TC-017", past: [], here: ""}, demo.teens.push({id: "TC-017", name: q.name.trim(), phone: q.phone, email: q.email, first: q.first ? "yes" : "no", birthday: q.birthday, account: true}), {ok: true, id: "TC-017", key: "x", name: q.name.trim()}),
   login: q => q.pin === "1234" ? (demo.me = {name: "Tolu Sample", id: "TC-014", past: [1, 1, 0, 1, 1, 1, 1], here: ""}, {ok: true, id: "TC-014", key: "x", name: "Tolu Sample"}) : {error: "That phone number and PIN do not match. If you are new, tap Sign up."},
@@ -720,7 +741,7 @@ const fake = {
     return {ok: true, pin: q.what === "dismiss" ? undefined : pin, board: demoBoard(q)};
   },
   place: q => (demo.place = q.off ? null : q, {ok: true}),
-  setPicture: q => (demo.data[q.slot] = q.data, demo.pictures[q.slot] = q.data ? "v" + Date.now() : "", {ok: true}),
+  setPicture: q => q.slot.startsWith("flyer") ? (demo.pictures.flyers = demo.pictures.flyers.filter(f => f.slot !== q.slot), {ok: true}) : (demo.data[q.slot] = q.data, demo.pictures[q.slot] = q.data ? "v" + Date.now() : "", {ok: true}),
   picture: q => ({ok: true, data: demo.data[q.slot]}),
   file: () => ({ok: true, link: "https://drive.google.com"})
 };
@@ -864,22 +885,44 @@ const pics = load("pics") || {};
 const CAC_LOGO = $("logo").getAttribute("src");
 async function drawPics() {
   const want = (home && home.pictures) || {};
-  for (const k of ["logo", "flyer", "hero"]) {
+  drawFlyers();
+  for (const k of ["logo", "hero"]) {
     if (want[k] && (pics[k] || {}).v !== want[k]) { const r = await call("picture", {slot: k}); if (r.ok) { pics[k] = {v: want[k], data: r.data}; if (API) save("pics", pics); } }
     const src = want[k] && pics[k] && /^data:image\//.test(pics[k].data) ? pics[k].data : "", K = k[0].toUpperCase() + k.slice(1);
     for (const id of [k, "s" + K]) { if (src) $(id).src = src; $(id).hidden = !src; }
     $("x" + K).hidden = !src;
   }
-  // The flyer takes the top spot. Without one, the photo, then the drawing
-  // The flyer takes the top spot. The main photo becomes the backdrop
   // No logo uploaded: the CAC logo stays in the header
   if ($("logo").hidden) { $("logo").src = CAC_LOGO; $("logo").hidden = false; }
-  const fl = !$("flyer").hidden, photo = !$("hero").hidden && $("hero").src;
-  $("flyerTop").hidden = !fl; $("hero").hidden = true; $("art").style.display = "none";
+  const photo = !$("hero").hidden && $("hero").src;
+  $("hero").hidden = true; $("art").style.display = "none";
   // Our church photos sit behind the glass until a leader uploads another main photo.
   // The photo is the picture, so the drawn window is not shown
   $("sky").classList.toggle("photo", !!photo); $("sky").classList.toggle("church", !photo); if (photo) $("sky").style.setProperty("--sky", `url("${photo}")`);
 }
+
+/* Photo cards at the top of the homepage. Each picture is fetched once and kept on the phone */
+let flyKey = "";
+const flyers = () => { const p = (home && home.pictures) || {}; return p.flyers || (p.flyer ? [{slot: "flyer", v: p.flyer, title: "", until: ""}] : []); };
+const flyData = f => pics[f.slot] && pics[f.slot].v === f.v && /^data:image\//.test(pics[f.slot].data) ? pics[f.slot].data : "";
+async function drawFlyers() {
+  const l = flyers(); showFlyers();
+  for (const k of Object.keys(pics)) if (k.startsWith("flyer") && !l.some(f => f.slot === k)) delete pics[k];
+  await Promise.all(l.filter(f => !flyData(f)).map(async f => { const r = await call("picture", {slot: f.slot}); if (r.ok) { pics[f.slot] = {v: f.v, data: r.data}; showFlyers(); } }));
+  if (API) save("pics", pics);
+}
+function showFlyers() {
+  const l = flyers().filter(flyData), key = JSON.stringify(l); if (key === flyKey) return; flyKey = key;
+  $("flyRow").innerHTML = l.map(f => `<figure class="fly"><img src="${esc(flyData(f))}" alt="${esc(f.title || "Flyer")}">${f.title ? `<figcaption>${esc(f.title)}</figcaption>` : ""}</figure>`).join("");
+  $("flyRow").classList.toggle("many", l.length > 1); $("flyRow").scrollLeft = 0;
+  $("flyDots").hidden = l.length < 2; $("flyDots").innerHTML = l.map((f, i) => `<button type="button" data-f="${i}" aria-label="Show ${esc(f.title || "flyer " + (i + 1))}" aria-current="${!i}"><i></i></button>`).join("");
+  $("flyerTop").hidden = !l.length;
+  $("flyL").innerHTML = flyers().map(f => `<div class="edit"><b>${esc(f.title || "No title")}</b>${flyData(f) ? `<img class="shot" src="${esc(flyData(f))}" alt="">` : ""}<span class="mute">${f.until ? "Shows until " + esc(nice(f.until)) : "Shows until you remove it"}</span><div class="row"><button type="button" class="link" data-fx="${esc(f.slot)}">Remove</button></div></div>`).join("");
+}
+// The card in the middle of the row
+const flyNow = () => { const r = $("flyRow"), m = r.scrollLeft + r.clientWidth / 2, c = [...r.children].map(x => Math.abs(x.offsetLeft - r.offsetLeft + x.offsetWidth / 2 - m)); return c.indexOf(Math.min(...c)); };
+$("flyRow").onscroll = () => { const n = flyNow(); [...$("flyDots").children].forEach((b, i) => b.setAttribute("aria-current", i === n)); };
+$("flyDots").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; const r = $("flyRow"), c = r.children[+b.dataset.f]; r.scrollTo({left: c.offsetLeft - r.offsetLeft - (r.clientWidth - c.offsetWidth) / 2, behavior: "smooth"}); };
 
 /* Location. The phone works out the distance; the position never leaves it */
 let auto = !!load("auto"), autoMsg = "", looking = false;
@@ -908,6 +951,10 @@ function draw(pop) {
   $("chLogin").hidden = !!me; $("chBox").hidden = !me;
   $("autoBox").hidden = !me || !!here || !h.place; $("autoOn").hidden = auto; $("autoOff").hidden = !auto;
   $("autoMsg").textContent = auto ? autoMsg || "Location check-in is on. Open the app at church and you are in." : "Your location stays on your phone. We only learn that you are here.";
+  // On the homepage: one tap to turn it on, then news of the check-in itself
+  $("arrive").hidden = !me || !h.place || !!auto && !h.service && !here; $("arOn").hidden = auto || !!here;
+  $("arMsg").textContent = here ? "You are checked in, " + me.name.split(" ")[0] + ". Welcome." : auto ? autoMsg || "Automatic check-in is on." : "Turn this on once. After that, open the app at church and you are checked in.";
+  $("annBox").hidden = !(h.news || []).length; $("annL").innerHTML = (h.news || []).map(n => `<div class="news"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><span class="mute">${esc(nice(n.time.slice(0, 10)))}</span></div>`).join("");
   $("acct").textContent = me ? me.name.split(" ")[0] : "Log in";
   drawAuth(); drawPush();
   $("hello").textContent = !me ? (authMode === "up" ? "Join Teens Church" : "Welcome back") : here ? "You're in" : "Hi, " + me.name.split(" ")[0];
@@ -925,7 +972,7 @@ function draw(pop) {
   const ser = h.sermons || [], today = day(0);
   $("latestBox").hidden = !ser.length; $("latest").innerHTML = ser.slice(0, 1).map(sermon).join("");
   const ev = (h.events || []).filter(e => !when(e.Date) || e.Date >= today).sort((a, b) => a.Date < b.Date ? -1 : 1).slice(0, 5);
-  $("eventBox").hidden = !ev.length && !(h.pictures && h.pictures.flyer); $("newsBox").hidden = $("latestBox").hidden && $("eventBox").hidden;
+  $("eventBox").hidden = !ev.length; $("newsBox").hidden = $("latestBox").hidden && $("eventBox").hidden;
   $("newsBox").classList.toggle("x", !$("latestBox").hidden && !$("eventBox").hidden);
   $("events").innerHTML = ev.map(e => { const d = when(e.Date); return `<div class="ev"><div class="d">${d ? `<b>${d.getDate()}</b>${d.toLocaleDateString("en-GB", {month: "short"})}` : esc(e.Date)}</div><div><h3>${esc(e.Title)}</h3><p class="mute">${[e.Time, e.Place].filter(Boolean).map(esc).join(", ")}</p></div>${e.key ? `<div class="go"><button type="button" data-come="${esc(e.key)}" aria-pressed="${!!e.mine}">${e.mine ? "You are coming" : "I'm coming"}</button><span class="mute">${e.mine ? (e.coming > 1 ? "You and " + (e.coming - 1) + (e.coming === 2 ? " other" : " others") + ". Tap again if you cannot come" : "Tap again if you cannot come") : e.coming ? e.coming + " coming" : "Be the first"}</span></div>` : ""}</div>`; }).join("");
   drawSermons();
@@ -1414,8 +1461,9 @@ const siteLink = () => location.origin + location.pathname;
 async function shareIt(withFlyer, msgBox) {
   const text = "Come to " + looks().app + " with me.", data = {title: looks().app, text, url: siteLink()};
   try {
-    if (withFlyer && pics.flyer && navigator.canShare) {
-      const blob = await (await fetch(pics.flyer.data)).blob(), file = new File([blob], "flyer." + (blob.type === "image/png" ? "png" : "jpg"), {type: blob.type});
+    const card = withFlyer && flyers().filter(flyData)[flyNow()];
+    if (card && navigator.canShare) {
+      const blob = await (await fetch(flyData(card))).blob(), file = new File([blob], "flyer." + (blob.type === "image/png" ? "png" : "jpg"), {type: blob.type});
       if (navigator.canShare({files: [file]})) { await navigator.share({files: [file], text: text + " " + siteLink()}); return; }
     }
     if (navigator.share) { await navigator.share(data); return; }
@@ -1449,7 +1497,7 @@ $("gaveForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
 $("codeForm").onsubmit = e => { e.preventDefault(); busy(e.target, () => checkIn($("code").value.trim())); };
 $("notMe").onclick = () => { logout(); authMode = "in"; draw(); };
 $("goIn").onclick = () => nav("today"); $("goSer").onclick = () => nav("sermons");
-$("autoOn").onclick = () => { auto = true; save("auto", true); autoMsg = ""; draw(); autoCheck(); };
+$("autoOn").onclick = $("arOn").onclick = () => { auto = true; save("auto", true); autoMsg = ""; draw(); autoCheck(); };
 $("autoOff").onclick = () => { auto = false; save("auto", null); draw(); };
 $("find").oninput = drawSermons;
 $("accts").onclick = async e => {
@@ -1474,6 +1522,7 @@ function drawBoard() {
   $("reqL").innerHTML = board.requests.map((r, i) => `<div class="edit"><b>${esc(r.kind)}: ${esc(r.name)}</b><span class="mute">${esc(r.time)}${r.phone ? ", " + esc(r.phone) : ""}</span><p class="msg">${esc(r.message)}</p><div class="row">${r.phone ? `<a href="tel:${esc(r.phone)}" style="color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center">Call</a>` : ""}${bt("done", i, "Mark as handled")}</div></div>`).join("") || '<p class="mute">No open requests.</p>';
   $("givL").innerHTML = board.giving.map((g, i) => `<div class="edit"><b>${esc(g.name)}: ${esc(naira(g.amount))}</b><span class="mute">Sent ${esc(nice(g.on))} to ${esc(g.account)}${g.note ? ". " + esc(g.note) : ""}</span><span>${g.status === "reported" ? "Not checked yet" : g.status === "received" ? "Received" : "Not seen in the account"}</span>${g.status === "reported" ? `<div class="row">${bt("received", i, "Received")}${bt("not seen", i, "Not seen")}</div>` : ""}</div>`).join("") || '<p class="mute">No reports yet.</p>';
   drawTeens(); drawAllBdays(); drawComing(); drawBoardAsks(); drawSignups();
+  $("nwL").innerHTML = (board.news || []).map(n => `<div class="edit"><b>${esc(n.title)}</b><p style="white-space:pre-line;margin:0;overflow-wrap:anywhere">${esc(n.text)}</p><span class="mute">${esc(n.by)}, ${esc(n.time)}. ${n.until ? "Shows until " + esc(nice(n.until)) : "Shows until you remove it"}</span><div class="row"><button type="button" class="link" data-nx="${esc(n.id)}">Remove</button></div></div>`).join("") || `<p class="mute">${board.news ? "Nothing yet." : "This needs the new Code.gs. See SETUP.md."}</p>`;
   $("pushNote").textContent = board.push ? "Goes to every phone that turned notifications on." : "Not set up yet. See step 4 in SETUP.md.";
   $("mPush").disabled = !board.push; if (!board.push) $("mPush").checked = false;
   $("mailNote").textContent = "Free Gmail can send about " + board.mailLeft + " more emails today.";
@@ -1587,7 +1636,7 @@ $("msgForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
   const said = [r.pushed === "sent" ? "Notification sent" : r.pushed === "failed" ? "The notification failed. Check the OneSignal settings" : r.pushed === "off" ? "Notifications are not set up yet" : "", r.emailed || r.skipped ? "Emailed " + r.emailed + (r.emailed === 1 ? " teen" : " teens") + (r.skipped ? ". " + r.skipped + " more tomorrow, Gmail's daily limit was reached" : "") : ""].filter(Boolean);
   $("msgMsg").textContent = said.join(". ") + "."; if (r.pushed !== "failed") e.target.reset();
 }); };
-const TABS = {service: "Service", teens: "Teens", bdays: "Birthdays", asks: "Questions", top: "Leaderboard", chat: "Chat", quiz: "Quiz", music: "Music", message: "Message all", sermons: "Sermons", events: "Events", words: "Homepage", look: "Colours", place: "Location", leaders: "Leaders"};
+const TABS = {service: "Service", teens: "Teens", bdays: "Birthdays", asks: "Questions", news: "Announcements", top: "Leaderboard", chat: "Chat", quiz: "Quiz", music: "Music", message: "Message all", sermons: "Sermons", events: "Events", words: "Homepage", look: "Colours", place: "Location", leaders: "Leaders"};
 $("tabs").innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-t="${k}">${t}</button>`).join("");
 function tab(k) {
   document.querySelectorAll("[data-p]").forEach(x => x.hidden = x.dataset.p !== k);
@@ -1772,11 +1821,29 @@ async function shrink(file, max, keepClear, limit = 220000) {
     if (d.length < limit) return d;
   }
 }
-for (const [slot, K, max] of [["logo", "Logo", 256], ["flyer", "Flyer", 1080], ["hero", "Hero", 1280]]) {
+for (const [slot, K, max] of [["logo", "Logo", 256], ["hero", "Hero", 1280]]) {
   const send = async data => { $("picMsg").textContent = "Saving"; const r = await call("setPicture", {pin, slot, data}); if (r.ok) await refresh(); $("picMsg").textContent = r.ok ? (data ? "Saved. It is on the site now." : "Removed.") : r.error; };
   $("f" + K).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await send(await shrink(f, max, slot === "logo")); } catch (x) { $("picMsg").textContent = "Could not open that picture. Try a JPG or PNG."; } e.target.value = ""; };
   $("x" + K).onclick = () => send("");
 }
+
+$("flyForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  const f = $("flyF").files[0]; if (!f) { $("flyMsg").textContent = "Choose a picture first."; return; }
+  $("flyMsg").textContent = "Saving"; let data;
+  try { data = await shrink(f, 1080, false); } catch (x) { $("flyMsg").textContent = "Could not open that picture. Try a JPG or PNG."; return; }
+  const r = await call("flyerAdd", {pin, title: $("flyT").value, until: $("flyU").value, data});
+  if (r.ok) { e.target.reset(); await refresh(); }
+  $("flyMsg").textContent = r.ok ? "Added. It is on the homepage now." : r.error === "Unknown request." ? "This needs the new Code.gs. See SETUP.md." : r.error;
+}); };
+$("flyL").onclick = async e => { const b = e.target.closest("[data-fx]"); if (!b || !sure(b, "Tap again to remove")) return; const r = await call("setPicture", {pin, slot: b.dataset.fx, data: ""}); if (r.ok) await refresh(); $("flyMsg").textContent = r.ok ? "Removed." : r.error; };
+$("nwForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
+  const push = $("nwP").checked; $("nwMsg").textContent = "";
+  const r = await call("newsAdd", {pin, title: $("nwT").value, text: $("nwM").value, until: $("nwU").value, push});
+  if (!r.ok) { $("nwMsg").textContent = r.error === "Unknown request." ? "This needs the new Code.gs. See SETUP.md." : r.error; return; }
+  board = r.board; e.target.reset(); drawBoard(); refresh();
+  $("nwMsg").textContent = !push ? "Posted on the homepage." : r.push === "sent" ? "Posted, and the notification was sent." : "Posted on the homepage, but the notification did not go out.";
+}); };
+$("nwL").onclick = async e => { const b = e.target.closest("[data-nx]"); if (b && sure(b, "Tap again to remove") && await lead("newsGone", {news: b.dataset.nx}, "nwMsg")) { $("nwMsg").textContent = "Removed."; refresh(); } };
 
 $("placeForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
   $("placeMsg").textContent = "Finding you";
