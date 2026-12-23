@@ -129,6 +129,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
     <div id="quizBox" hidden><p class="mute" id="qzTag"></p><h2 id="qzTitle"></h2><p id="qzText"></p><button id="qzGo">Play the quiz</button></div>
     <div id="musicBox" hidden><p class="mute" id="muTag"></p><h2 id="muTitle"></h2><p id="muArtist"></p><div id="muPlay"></div></div>
   </div>
+  <div class="wide cols" id="bdayBox" hidden><div id="bdNow" hidden></div><div id="bdNext" hidden><h2>Upcoming birthdays</h2><ul class="bds" id="bdList"></ul></div></div>
   <div class="wide quick">
     <button data-q="prayer"><svg viewBox="0 0 24 24"><path d="M12 3v7M8 21l4-11 4 11M5 14l7-4 7 4"/></svg><b>Ask for prayer</b><span>Your leaders will pray with you</span></button>
     <button data-q="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><b>Talk to a leader</b><span>Ask anything, privately</span></button>
@@ -313,11 +314,14 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
     </div>
     <div data-p="teens">
       <section class="wrap stack"><h2>Prayer and talk requests</h2><div id="reqL"></div></section>
-      <section class="wrap stack"><h2>Birthdays in the next 7 days</h2><ul class="list" id="bdayL"></ul></section>
       <section class="wrap stack"><h2>Giving reports</h2><p class="mute">Check each one against the bank account, then mark it.</p><div id="givL"></div></section>
       <section class="wrap stack"><h2>All teens</h2>
         <div><label for="tFind">Search by name or phone</label><input id="tFind" type="search"></div>
         <p class="good" id="teenMsg" role="status"></p><div id="teenL"></div></section>
+    </div>
+    <div data-p="bdays">
+      <section class="wrap stack"><h2>Birthdays</h2><p class="mute">Add a photo and it shows on their birthday card. Only teens who are logged in can see it. Ask a parent first.</p>
+        <p class="good" id="bdMsg" role="status"></p><input type="file" id="bdFile" accept="image/*" aria-label="Choose a photo" hidden><div id="bdAll"></div><p class="mute" id="bdNone"></p></section>
     </div>
     <div data-p="top">
       <section class="wrap stack"><h2>Leaderboard</h2><p class="mute">Ranked by how many days each teen opened the app. Opening it many times in one day counts once.</p>
@@ -547,6 +551,13 @@ nav [aria-current] span{max-width:90px;opacity:1;margin-left:8px}
 @media(max-width:420px){nav button{min-width:46px;padding:0 12px}nav div{gap:1px}nav [aria-current] span{margin-left:6px}}
 nav .dot{position:absolute;top:10px;right:9px;width:9px;height:9px;border-radius:50%;background:#ff5a50}
 #v-chat .hero>.wrap{padding:16px 20px;gap:6px}#v-chat h1{font-size:28px}#v-chat section.wrap{padding:16px 16px 18px}
+#bdNow{gap:14px}.bcard{display:grid;grid-template-columns:minmax(0,1fr);border-radius:22px;overflow:hidden;background:var(--accent);color:var(--onAccent)}
+.bcard .ph{aspect-ratio:1;width:100%;border-radius:0;font-size:110px;background:var(--main);color:var(--onMain)}.bcard .tx{display:grid;gap:10px;align-content:center;justify-items:start;padding:22px}
+.bcard h2{font-size:clamp(30px,8.6vw,44px);line-height:1.04;letter-spacing:-.03em;overflow-wrap:anywhere}.bcard p{margin:0}.bcard button{background:var(--onAccent);color:var(--accent)}
+@media(min-width:640px){.bcard{grid-template-columns:300px minmax(0,1fr)}.bcard .tx{padding:32px}}
+.ph{display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--main);color:var(--onMain);font-weight:700}.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;grid-area:1/1}.ph span{grid-area:1/1}
+.bds{list-style:none;margin:0;padding:0}.bds li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.bds li:first-child{border-top:0}.bds .ph,.bdr .ph{width:48px;height:48px;font-size:19px}
+.bdr{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 14px;align-items:center}.bdr .row,.bdr .mute{grid-column:2}.bdr .ph{grid-row:1/3}
 .talk{display:flex;flex-direction:column;gap:10px;height:clamp(190px,100dvh - 540px,560px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 0;border-radius:14px}
 .talk>p{margin:auto;text-align:center}
 .say1{max-width:86%;align-self:flex-start;padding:9px 6px 9px 14px;border-radius:18px 18px 18px 5px;background:var(--glass2);border:1px solid var(--edge);display:grid;grid-template-columns:1fr auto;column-gap:2px;align-items:start}
@@ -586,7 +597,7 @@ const demo = {
   look: {times: "Sample time: Sundays, 8:30 AM", phone: "0800 555 0100"}, leaders: [{name: "Sister Sample", pin: "222222", added: day(-30), email: "sister@example.com"}],
   requests: [{row: 2, time: day(0) + " 08:40", name: "Ayo Sample", phone: "0800 555 0101", kind: "Prayer", message: "Please pray for my exams next week."}],
   giving: [{row: 2, time: day(-7) + " 10:02", name: "Tolu Sample", account: "Sample Bank 0123456789", amount: "1000", on: day(-7), note: "Offering", status: "reported"}],
-  teens: [{id: "TC-014", name: "Tolu Sample", phone: "0800 555 0100", email: "tolu@example.com", first: "no", birthday: day(3).slice(5), account: true}, {id: "TC-016", name: "Kemi Sample", phone: "0800 555 0102", email: "", first: "yes", birthday: "", account: true}],
+  faces: {}, teens: [{id: "TC-015", name: "Ayo Sample", phone: "0800 555 0101", email: "", first: "no", birthday: day(0).slice(5), account: true}, {id: "TC-014", name: "Tolu Sample", phone: "0800 555 0100", email: "tolu@example.com", first: "no", birthday: day(3).slice(5), account: true}, {id: "TC-016", name: "Kemi Sample", phone: "0800 555 0102", email: "", first: "yes", birthday: "", account: true}],
   music: {title: "Sample song", artist: "Sample singer", link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", every: "week"}, chatOpen: true, muted: [], days: {"Tolu Sample": 9, "Ayo Sample": 12, "Dami Sample": 4},
   chat: [{id: "1", by: "TC-015", full: "Ayo Sample", text: "Who is coming early on Sunday?", time: day(0) + " 08:10"}, {id: "2", by: "leader", full: "Sister Sample", text: "I will be there by 8. Come and help set up the chairs.", time: day(0) + " 08:12"}],
   quizzes: [{id: "Q1", title: "Bible bowl", prize: "a sample prize", closes: day(5), on: true, ranks: [], questions: [{q: "Who built the ark?", o: ["Moses", "Noah", "David", "Abraham"], a: 1}, {q: "Which giant did David defeat?", o: ["Goliath", "Samson", "Saul", "Og"], a: 0}, {q: "Where was Jesus born?", o: ["Nazareth", "Jerusalem", "Bethlehem", "Capernaum"], a: 2}]}],
@@ -609,8 +620,11 @@ const demoQuiz = () => {
   const mine = z.ranks.find(r => r.name === demo.me.name), w = z.ranks[0];
   return {id: z.id, title: z.title, prize: z.prize, closes: z.closes, open: z.on, questions: z.questions.length, played: z.ranks.length, mine: mine ? {score: mine.score, of: mine.of, place: z.on ? 0 : z.ranks.indexOf(mine) + 1} : null, winner: !z.on && w ? {name: short1(w.name), score: w.score, of: w.of} : null};
 };
+const demoBdays = () => demo.teens.map(t => ({name: short1(t.name), date: t.birthday, days: toBday(t.birthday), photo: t.photo || "", mine: t.name === demo.me.name})).filter(b => b.days >= 0 && b.days <= 30).sort((a, b) => a.days - b.days);
 const demoQuizzes = () => ({ok: true, list: demo.quizzes.map(z => ({...z, open: z.on, questions: z.questions.length}))});
 const fake = {
+  face: q => ({ok: true, data: demo.faces[q.photo] || ""}), faceSee: q => fake.face(q),
+  faceSave: q => { const t = demo.teens.find(x => x.id === q.member); t.photo = q.data ? "p" + Date.now() : ""; demo.faces[t.photo] = q.data; return {ok: true, board: demoBoard(q)}; },
   chat: demoChat, chatAll: demoChatAll,
   say: q => !demo.chatOpen ? {error: "The chat is paused. A leader will open it again."} : /(\d[\s().\-]*){7,}/.test(q.text) ? {error: "Please do not share phone numbers here."} : (demoSay(q.id, demo.me.name, q.text), demoChat(q)),
   unsay: q => (demo.chat = demo.chat.filter(m => m.id !== q.msg), demoChat(q)),
@@ -629,7 +643,7 @@ const fake = {
   quizRemove: q => (demo.quizzes = demo.quizzes.filter(z => z.id !== q.quiz), demoQuizzes()),
   quizStart: q => (demo.began = Date.now(), {ok: true, questions: demo.quizzes[0].questions.map(({q, o}) => ({q, o}))}),
   quizSend: q => { const z = demo.quizzes[0], score = z.questions.filter((x, i) => x.a === q.answers[i]).length; z.ranks.push({name: demo.me.name, phone: "0800 555 0100", score, of: z.questions.length, seconds: Math.round((Date.now() - demo.began) / 1000)}); return {ok: true, score, of: z.questions.length, quiz: demoQuiz()}; },
-  home: q => ({ok: true, music: demo.music, quiz: demoQuiz(), chat: {open: demo.chatOpen, last: (demo.chat[demo.chat.length - 1] || {}).id || ""}, known: !!q.id, service: demo.svc && {name: demo.svc.name}, give: demo.accounts, whatsapp: demo.look.whatsapp || "", push: "", mine: q.id ? {email: true, giving: demo.giving.filter(g => g.name === demo.me.name).map(g => ({amount: g.amount, on: g.on, status: g.status}))} : null, sermons: demo.sermons.map((r, row) => ({...r, row})), events: demo.events.map((r, row) => ({...r, row})), look: demo.look, pictures: {...demo.pictures}, place: demo.place, me: q.id ? demoCard() : null}),
+  home: q => ({ok: true, birthdays: q.id ? demoBdays() : [], music: demo.music, quiz: demoQuiz(), chat: {open: demo.chatOpen, last: (demo.chat[demo.chat.length - 1] || {}).id || ""}, known: !!q.id, service: demo.svc && {name: demo.svc.name}, give: demo.accounts, whatsapp: demo.look.whatsapp || "", push: "", mine: q.id ? {email: true, giving: demo.giving.filter(g => g.name === demo.me.name).map(g => ({amount: g.amount, on: g.on, status: g.status}))} : null, sermons: demo.sermons.map((r, row) => ({...r, row})), events: demo.events.map((r, row) => ({...r, row})), look: demo.look, pictures: {...demo.pictures}, place: demo.place, me: q.id ? demoCard() : null}),
   join: q => q.name.trim().length < 2 ? {error: "Type your full name."} : q.phone.replace(/\D/g, "").length < 10 ? {error: "Type a full phone number. A parent's number is fine."} : !/^\d{4}$/.test(q.pin) ? {error: "Choose a PIN of 4 numbers."}
     : (demo.me = {name: q.name.trim(), id: "TC-017", past: [], here: ""}, demo.teens.push({id: "TC-017", name: q.name.trim(), phone: q.phone, email: q.email, first: q.first ? "yes" : "no", birthday: q.birthday, account: true}), {ok: true, id: "TC-017", key: "x", name: q.name.trim()}),
   login: q => q.pin === "1234" ? (demo.me = {name: "Tolu Sample", id: "TC-014", past: [1, 1, 0, 1, 1, 1, 1], here: ""}, {ok: true, id: "TC-014", key: "x", name: "Tolu Sample"}) : {error: "That phone number and PIN do not match. If you are new, tap Sign up."},
@@ -674,7 +688,7 @@ const STORM = '<i class="spin" aria-hidden="true"></i>Calming the storm';
 let waiting = 0, buttons = 0;
 // Checks that run by themselves stay silent. Everything else says it is working
 async function call(action, data = {}) {
-  if (/^(board|chat|chatAll|picture)$/.test(action) || (action === "home" && home)) return send(action, data);
+  if (/^(board|chat|chatAll|picture|face|faceSee)$/.test(action) || (action === "home" && home)) return send(action, data);
   const t = setTimeout(() => { if (!buttons) { $("storm").innerHTML = STORM; $("storm").hidden = false; } }, 500);
   waiting++;
   try { return await send(action, data); } finally { clearTimeout(t); if (!--waiting) $("storm").hidden = true; }
@@ -691,7 +705,7 @@ async function send(action, data) {
   for (let tries = 0; ; tries++) {
     try { return await (await fetch(API, {method: "POST", body: JSON.stringify({action, ...data})})).json(); }
     // Only repeat requests that are safe to send twice
-    catch (e) { if (tries || !/^(home|checkin|board|picture|login|chat|chatAll|top|bank|quizBoard|quizStart)$/.test(action)) return {error: OFFLINE, offline: true}; await new Promise(r => setTimeout(r, 1200)); }
+    catch (e) { if (tries || !/^(home|checkin|board|picture|login|chat|chatAll|top|bank|quizBoard|quizStart|face|faceSee)$/.test(action)) return {error: OFFLINE, offline: true}; await new Promise(r => setTimeout(r, 1200)); }
   }
 }
 // Runs a form's request with its button switched off, so nobody sends twice
@@ -847,7 +861,7 @@ async function autoCheck() {
 function draw(pop) {
   const h = home || {}, c = me && h.me, here = c && c.here;
   if ($("v-leaders").hidden) paint(looks());
-  drawHome(); drawDay(); drawQuiz();
+  drawHome(); drawDay(); drawBdays(); drawQuiz();
   $("chatDot").hidden = !me || !h.chat || !h.chat.last || h.chat.last === load("chatSeen") || !$("v-chat").hidden;
   $("chLogin").hidden = !!me; $("chBox").hidden = !me;
   $("autoBox").hidden = !me || !!here || !h.place; $("autoOn").hidden = auto; $("autoOff").hidden = !auto;
@@ -1010,6 +1024,45 @@ function drawDay() {
 }
 $("muPlay").onclick = e => { if (e.target.id === "muBtn") $("muPlay").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${tube(home.music.link)}?autoplay=1&playsinline=1" title="${esc(home.music.title)}" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`; };
 
+/* Birthdays. Photos are fetched once and kept on the phone until they change */
+// Days from today to a birthday written as month-day. 29 February is kept on the 28th in other years
+function toBday(b) {
+  if (!/^\d{2}-\d{2}$/.test(b || "")) return -1;
+  const d = new Date(), y = d.getFullYear(), now = Date.UTC(y, d.getMonth(), d.getDate()), [m, n] = b.split("-").map(Number);
+  const at = y => Date.UTC(y, m - 1, b === "02-29" && new Date(Date.UTC(y, 1, 29)).getUTCMonth() !== 1 ? 28 : n);
+  return Math.round(((at(y) >= now ? at(y) : at(y + 1)) - now) / 864e5);
+}
+const bdate = b => new Date(2000, +b.slice(0, 2) - 1, +b.slice(3)).toLocaleDateString("en-GB", {day: "numeric", month: "long"});
+const inDays = n => n === 0 ? "Today" : n === 1 ? "Tomorrow" : "In " + n + " days";
+let faces = load("faces") || {};
+const okFace = p => /^data:image\/(png|jpeg);base64,/.test(faces[p] || "");
+// The first letter shows until the photo arrives, or if there is none
+const face = (name, p) => `<div class="ph" data-face="${esc(p)}"><span aria-hidden="true">${esc(name[0].toUpperCase())}</span>${okFace(p) ? `<img src="${faces[p]}" alt="">` : ""}</div>`;
+async function getFaces(list, action, who) {
+  for (const p of list) {
+    if (!p || faces[p]) continue;
+    const r = await call(action, {...who, photo: p});
+    if (!r.ok || !r.data) continue;
+    faces[p] = r.data;
+    if (okFace(p)) document.querySelectorAll('[data-face="' + CSS.escape(p) + '"]').forEach(x => { if (!x.querySelector("img")) x.insertAdjacentHTML("beforeend", `<img src="${r.data}" alt="">`); });
+  }
+}
+let bdKey = "";
+function drawBdays() {
+  const l = (me && home && home.birthdays) || [], now = l.filter(b => b.days === 0), next = l.filter(b => b.days > 0), key = JSON.stringify(l);
+  $("bdayBox").hidden = !l.length; if (key === bdKey) return; bdKey = key;
+  $("bdNow").hidden = !now.length; $("bdNext").hidden = !next.length;
+  // On the day, the card comes before the verse. On other days the list sits below it
+  $("dayBox")[now.length ? "before" : "after"]($("bdayBox"));
+  $("bdNow").innerHTML = now.map(b => { const f = b.name.split(" ")[0]; return `<div class="bcard">${face(b.name, b.photo)}<div class="tx"><p>Birthday today</p><h2>Happy birthday, ${esc(b.mine ? f : b.name)}</h2><p>${b.mine ? "We thank God for you. " : ""}The LORD bless thee, and keep thee. Numbers 6:24</p>${b.mine ? "" : `<button type="button" data-wish="${esc(f)}">Wish ${esc(f)} well</button>`}</div></div>`; }).join("");
+  $("bdList").innerHTML = next.map(b => `<li>${face(b.name, b.photo)}<span><b>${b.mine ? "You" : esc(b.name)}</b><br><span class="mute">${esc(bdate(b.date))}</span></span><span class="mute">${inDays(b.days)}</span></li>`).join("");
+  if (me) getFaces(l.map(b => b.photo), "face", {id: me.id, key: me.key}).then(() => {
+    // Keep only the photos in use, so the phone does not fill up
+    if (me && API) save("faces", Object.fromEntries(l.filter(b => faces[b.photo]).map(b => [b.photo, faces[b.photo]])));
+  });
+}
+$("bdNow").onclick = e => { const b = e.target.closest("[data-wish]"); if (!b) return; nav("chat"); $("chText").value = "Happy birthday " + b.dataset.wish + "! God bless you."; $("chText").focus(); };
+
 /* Chat. One room, no private messages. The phone asks for new messages while the page is open */
 let chatTimer = 0;
 const clock = t => { const [d, c] = String(t).split(" "); return d === day(0) ? c : nice(d) + ", " + c; };
@@ -1147,7 +1200,7 @@ async function signedIn(r) {
   if (scanned) await checkIn(scanned); else if (go2) nav(go2); else autoCheck();
 }
 function logout() {
-  me = null; save("me", null); play = null; if (home) { home.me = null; home.mine = null; if (home.quiz) home.quiz.mine = null; }
+  me = null; save("me", null); play = null; faces = {}; save("faces", null); if (home) home.birthdays = []; if (home) { home.me = null; home.mine = null; if (home.quiz) home.quiz.mine = null; }
   $("chList").innerHTML = ""; delete $("chList").dataset.key;
   if (window.OneSignalDeferred && window.OneSignalDeferred.push) window.OneSignalDeferred.push(OS => OS.logout());
   draw();
@@ -1244,10 +1297,7 @@ function drawBoard() {
   const bt = (d, i, t) => `<button type="button" class="link" data-do="${d}" data-i="${i}">${t}</button>`;
   $("reqL").innerHTML = board.requests.map((r, i) => `<div class="edit"><b>${esc(r.kind)}: ${esc(r.name)}</b><span class="mute">${esc(r.time)}${r.phone ? ", " + esc(r.phone) : ""}</span><p class="msg">${esc(r.message)}</p><div class="row">${r.phone ? `<a href="tel:${esc(r.phone)}" style="color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center">Call</a>` : ""}${bt("done", i, "Mark as handled")}</div></div>`).join("") || '<p class="mute">No open requests.</p>';
   $("givL").innerHTML = board.giving.map((g, i) => `<div class="edit"><b>${esc(g.name)}: ${esc(naira(g.amount))}</b><span class="mute">Sent ${esc(nice(g.on))} to ${esc(g.account)}${g.note ? ". " + esc(g.note) : ""}</span><span>${g.status === "reported" ? "Not checked yet" : g.status === "received" ? "Received" : "Not seen in the account"}</span>${g.status === "reported" ? `<div class="row">${bt("received", i, "Received")}${bt("not seen", i, "Not seen")}</div>` : ""}</div>`).join("") || '<p class="mute">No reports yet.</p>';
-  const md = d => String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), soon = Array.from({length: 7}, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return md(d); });
-  const bd = board.teens.filter(t => soon.includes(t.birthday)).sort((a, b) => soon.indexOf(a.birthday) - soon.indexOf(b.birthday));
-  $("bdayL").innerHTML = bd.map(t => li(t.name, t.birthday === soon[0] ? "Today" : new Date(2000, +t.birthday.slice(0, 2) - 1, +t.birthday.slice(3)).toLocaleDateString("en-GB", {day: "numeric", month: "long"}))).join("") || li("None this week.", "");
-  drawTeens();
+  drawTeens(); drawAllBdays();
   $("pushNote").textContent = board.push ? "Goes to every phone that turned notifications on." : "Not set up yet. See step 4 in SETUP.md.";
   $("mPush").disabled = !board.push; if (!board.push) $("mPush").checked = false;
   $("mailNote").textContent = "Free Gmail can send about " + board.mailLeft + " more emails today.";
@@ -1280,6 +1330,28 @@ function drawTeens() {
   const list = board.teens.filter(t => (t.name + " " + t.phone).toLowerCase().includes(q)).slice(0, 80);
   $("teenL").innerHTML = list.map(t => `<div class="edit"><b>${esc(t.name)}${t.first === "yes" ? '<span class="tag">First timer</span>' : ""}</b><span class="mute">${[t.phone, t.email].filter(Boolean).map(esc).join(", ") || "No contact"}</span>${t.account ? `<div class="row"><button type="button" class="link" data-tp="${esc(t.id)}">Give a new PIN</button></div>` : '<span class="mute">Checked in by a leader. No account yet.</span>'}</div>`).join("") || '<p class="mute">No one matches.</p>';
 }
+let bdaysKey = "", bdFor = "";
+function drawAllBdays() {
+  const l = board.teens.map(t => ({...t, days: toBday(t.birthday)})).filter(t => t.days >= 0).sort((a, b) => a.days - b.days), key = JSON.stringify([l, board.teens.length]);
+  if (key === bdaysKey && $("bdAll").children.length) return; bdaysKey = key;
+  $("bdAll").innerHTML = l.map(t => `<div class="edit bdr">${face(t.name, t.photo || "")}<b>${esc(t.name)}</b><span class="mute">${esc(bdate(t.birthday))}. ${inDays(t.days)}${t.photo ? ". Photo added" : ""}</span><div class="row"><button type="button" class="link" data-bf="${esc(t.id)}">${t.photo ? "Change photo" : "Add photo"}</button>${t.photo ? `<button type="button" class="link" data-bx="${esc(t.id)}">Remove photo</button>` : ""}</div></div>`).join("") || '<p class="mute">No birthdays yet. Teens add theirs when they sign up.</p>';
+  const none = board.teens.filter(t => toBday(t.birthday) < 0).map(t => t.name);
+  $("bdNone").textContent = none.length ? "No birthday saved for: " + none.join(", ") + "." : "";
+  if (leadTab === "bdays") bdayFaces();
+}
+// Only the nearest ten, to save data
+const bdayFaces = () => getFaces(board.teens.filter(t => t.photo && toBday(t.birthday) >= 0).sort((a, b) => toBday(a.birthday) - toBday(b.birthday)).slice(0, 10).map(t => t.photo), "faceSee", {pin});
+$("bdAll").onclick = async e => {
+  const f = e.target.closest("[data-bf]"), x = e.target.closest("[data-bx]");
+  if (f) { bdFor = f.dataset.bf; $("bdFile").click(); }
+  if (x && sure(x, "Tap again to remove") && await lead("faceSave", {member: x.dataset.bx, data: ""}, "bdMsg")) { $("bdMsg").textContent = "Removed."; refresh(); }
+};
+$("bdFile").onchange = async e => {
+  const f = e.target.files[0], member = bdFor; e.target.value = ""; if (!f) return;
+  let data; $("bdMsg").textContent = "Saving the photo";
+  try { data = await shrink(f, 480, false, 130000); } catch (x) { $("bdMsg").textContent = "Could not open that picture. Try a JPG or PNG."; return; }
+  if (await lead("faceSave", {member, data}, "bdMsg")) { $("bdMsg").textContent = "Saved. It shows on their birthday card."; refresh(); }
+};
 $("tFind").oninput = drawTeens;
 $("teenL").onclick = async e => {
   const b = e.target.closest("[data-tp]"); if (!b || !sure(b, "Tap again. The old PIN will stop")) return;
@@ -1295,7 +1367,7 @@ $("msgForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
   const said = [r.pushed === "sent" ? "Notification sent" : r.pushed === "failed" ? "The notification failed. Check the OneSignal settings" : r.pushed === "off" ? "Notifications are not set up yet" : "", r.emailed || r.skipped ? "Emailed " + r.emailed + (r.emailed === 1 ? " teen" : " teens") + (r.skipped ? ". " + r.skipped + " more tomorrow, Gmail's daily limit was reached" : "") : ""].filter(Boolean);
   $("msgMsg").textContent = said.join(". ") + "."; if (r.pushed !== "failed") e.target.reset();
 }); };
-const TABS = {service: "Service", teens: "Teens", top: "Leaderboard", chat: "Chat", quiz: "Quiz", music: "Music", message: "Message all", sermons: "Sermons", events: "Events", words: "Homepage", look: "Colours", place: "Location", leaders: "Leaders"};
+const TABS = {service: "Service", teens: "Teens", bdays: "Birthdays", top: "Leaderboard", chat: "Chat", quiz: "Quiz", music: "Music", message: "Message all", sermons: "Sermons", events: "Events", words: "Homepage", look: "Colours", place: "Location", leaders: "Leaders"};
 $("tabs").innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-t="${k}">${t}</button>`).join("");
 function tab(k) {
   document.querySelectorAll("[data-p]").forEach(x => x.hidden = x.dataset.p !== k);
@@ -1304,7 +1376,7 @@ function tab(k) {
   if (k === "look") fillLook();
   if (k === "words") { const l = looks(); for (const w of WORDS) $("w" + w[0].toUpperCase() + w.slice(1)).value = l[w]; $("wordMsg").textContent = ""; }
   if (k === "leaders") $("ldMsg").textContent = "";
-  leadTab = k;
+  leadTab = k; if (board && k === "bdays") { $("bdMsg").textContent = ""; bdayFaces(); }
   if (board && k === "top") loadTop(); if (board && k === "chat") { if (!$("lcList").dataset.key) $("lcList").innerHTML = waitHere; loadLead(); } if (board && k === "quiz") loadQuizzes(); if (k === "music") fillMusic();
   if (k === "teens") { $("teenMsg").textContent = ""; if (board) lead("board"); }
 }
@@ -1456,13 +1528,13 @@ $("lookForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
 }); };
 
 // Shrinks a photo on the phone first, so it loads fast on weak data
-async function shrink(file, max, keepClear) {
+async function shrink(file, max, keepClear, limit = 220000) {
   const img = new Image(); img.src = await readUrl(file); await img.decode();
   for (let m = max, q = .85; ; m *= .85, q = Math.max(.6, q - .05)) {
     const k = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement("canvas");
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
     const d = keepClear ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", q);
-    if (d.length < 220000) return d;
+    if (d.length < limit) return d;
   }
 }
 for (const [slot, K, max] of [["logo", "Logo", 256], ["flyer", "Flyer", 1080], ["hero", "Hero", 1280]]) {
