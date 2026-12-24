@@ -42,7 +42,7 @@ section.wrap{padding:28px 18px}
 </style>
 </head>
 <body>
-<div id="sky" class="church" aria-hidden="true"></div>
+<div id="sky" aria-hidden="true"></div>
 
 <style>
 #demo{background:var(--accent);color:var(--onAccent);font-size:14px;padding:9px 0}
@@ -514,7 +514,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
 body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;letter-spacing:-.011em;padding-bottom:116px}
 h1,h2,h3{font-weight:600;letter-spacing:-.035em}h1{font-size:clamp(34px,8.6vw,46px)}h2{font-size:22px}
 #sky{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 50% at 90% 0%,color-mix(in srgb,var(--main) 60%,transparent),transparent 70%),radial-gradient(55% 40% at 0% 75%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 70%),var(--bg)}
-#getApp{position:fixed;inset:0;z-index:90;display:grid;overflow:auto;padding:20px;background:linear-gradient(rgb(9 9 11/.6),rgb(9 9 11/.92)),url(church-tall.jpg) center/cover,var(--bg)}
+#getApp{position:fixed;inset:0;z-index:90;display:grid;overflow:auto;padding:20px;background:linear-gradient(rgb(9 9 11/.6),rgb(9 9 11/.92)),var(--sky,linear-gradient(transparent,transparent)) center/cover,var(--bg)}
 #getApp .card{margin:auto;width:100%;max-width:400px;display:grid;gap:16px;justify-items:center;text-align:center}
 #getApp img{border-radius:20px;box-shadow:0 14px 34px #0008}#getApp h2{font-size:30px;outline:0}#getApp #gaBtn{width:100%;min-height:60px;font-size:19px}
 #getApp ol{list-style:none;counter-reset:s;margin:0;padding:0;width:100%;display:grid;gap:10px;text-align:left}
@@ -523,7 +523,7 @@ h1,h2,h3{font-weight:600;letter-spacing:-.035em}h1{font-size:clamp(34px,8.6vw,46
 #getApp li svg{width:20px;height:20px;vertical-align:-4px;margin:0 3px}
 #gaBar{display:block;width:100%;border-radius:0;min-height:48px;font-size:16px}
 #sky::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgb(255 255 255/.1) 1px,transparent 1.3px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 80%);mask-image:linear-gradient(#000,transparent 80%)}
-#sky.photo{background:linear-gradient(rgb(9 9 11/.45),rgb(9 9 11/.9) 65%),var(--sky) center/cover}#sky.photo::after,#sky.church::after{display:none}
+#sky.photo{background:linear-gradient(rgb(9 9 11/.45),rgb(9 9 11/.9) 65%),var(--sky) center/cover}#sky.photo::after,#sky.church::after{display:none}#sky.photo,#sky.church{animation:skyIn .4s ease-out}@keyframes skyIn{from{opacity:0}}
 #sky.church{background:linear-gradient(rgb(9 9 11/.35),rgb(9 9 11/.2) 45%,rgb(9 9 11/.55)),url(church-tall.jpg) 43% 100%/auto max(210%,100vw * 2.8),var(--bg)}
 .front .pic:not(:has(#flyerTop:not([hidden]))){display:none}
 @media(min-width:800px){.front .wide:not(:has(#flyerTop:not([hidden]))){grid-template-columns:minmax(0,760px)}#sky.church{background:linear-gradient(rgb(9 9 11/.4),rgb(9 9 11/.2) 50%,rgb(9 9 11/.6)),url(church-wide.jpg) 50% 100%/max(165%,100vh * 2.4) auto,var(--bg)}}
@@ -850,7 +850,7 @@ const nice = s => { const d = when(s); return d ? d.toLocaleDateString("en-GB", 
 const sermon = s => `<article class="item"><h3>${esc(s.Title)}</h3><p class="mute">${[s.Speaker, s.Passage, nice(s.Date)].filter(Boolean).map(esc).join(", ")}</p>${s.Summary ? `<p>${esc(s.Summary)}</p>` : ""}${/^https:\/\//.test(s.Link) ? `<a href="${esc(s.Link)}" target="_blank" rel="noopener">Listen or watch</a>` : ""}</article>`;
 
 /* Colours. Text on top of them turns black or white by itself */
-const LOOK = {short: "Nazarenes", app: "CAC Agbala Itura Teens Church", main: "#1d4ed8", accent: "#ffffff", welcome: "A place for teenagers to know God, make real friends and grow.", about: "We are the teens church of Christ Apostolic Church, Agbala Itura. We turned three in December 2026.", times: "", address: "CAC Agbala Itura International Headquarters, Olode, Ibadan", phone: "", instagram: ""};
+const LOOK = {short: "Nazarenes", app: "CAC Agbala Itura Teens Church", main: "#1d4ed8", accent: "#ffffff", welcome: "A place for teenagers to know God, make real friends and grow.", about: "We are men like Jesus, We are the testimony of Christ Jesus, We are the happiest people in the world, We put principalities in captivity, We rejoice in the Holy Ghost.", times: "Every Sunday 7.30am, Messiah hall.", address: "CAC Agbala Itura International Headquarters, Olode, Ibadan", phone: "09028348900", instagram: "Nazarenes_VOC"};
 const looks = () => { const l = (home && home.look) || {}; return Object.fromEntries(Object.keys(LOOK).map(k => [k, /^(short|app|main|accent)$/.test(k) ? l[k] || LOOK[k] : l[k] ?? LOOK[k]])); };
 const lum = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((t, v, i) => t + v * [.2126, .7152, .0722][i], 0);
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -885,9 +885,15 @@ const pics = load("pics") || {};
 const CAC_LOGO = $("logo").getAttribute("src");
 async function drawPics() {
   const want = (home && home.pictures) || {};
-  drawFlyers();
+  drawFlyers(); putPics(false);
+  for (const k of ["logo", "hero"]) if (want[k] && (pics[k] || {}).v !== want[k]) { const r = await call("picture", {slot: k}); if (r.ok) { pics[k] = {v: want[k], data: r.data}; if (API) save("pics", pics); } }
+  putPics(true);
+}
+// Shows what is already on the phone. The church photos wait until we know no other main photo is set,
+// so an old background never flashes up first
+function putPics(sure) {
+  const want = (home && home.pictures) || {};
   for (const k of ["logo", "hero"]) {
-    if (want[k] && (pics[k] || {}).v !== want[k]) { const r = await call("picture", {slot: k}); if (r.ok) { pics[k] = {v: want[k], data: r.data}; if (API) save("pics", pics); } }
     const src = want[k] && pics[k] && /^data:image\//.test(pics[k].data) ? pics[k].data : "", K = k[0].toUpperCase() + k.slice(1);
     for (const id of [k, "s" + K]) { if (src) $(id).src = src; $(id).hidden = !src; }
     $("x" + K).hidden = !src;
@@ -898,7 +904,9 @@ async function drawPics() {
   $("hero").hidden = true; $("art").style.display = "none";
   // Our church photos sit behind the glass until a leader uploads another main photo.
   // The photo is the picture, so the drawn window is not shown
-  $("sky").classList.toggle("photo", !!photo); $("sky").classList.toggle("church", !photo); if (photo) $("sky").style.setProperty("--sky", `url("${photo}")`);
+  const church = !photo && (sure || !!home && !want.hero), root = document.documentElement.style;
+  if (photo) root.setProperty("--sky", `url("${photo}")`); else if (church) root.setProperty("--sky", "url(church-tall.jpg)"); else root.removeProperty("--sky");
+  $("sky").classList.toggle("photo", !!photo); $("sky").classList.toggle("church", church);
 }
 
 /* Photo cards at the top of the homepage. Each picture is fetched once and kept on the phone */
@@ -1412,7 +1420,7 @@ function drawSermons() {
 async function refresh() {
   if (!home) $("welcome").innerHTML = STORM;
   const r = await call("home", me ? {id: me.id, key: me.key} : {});
-  if (!r.ok) { if (!home) draw(); return; }
+  if (!r.ok) { if (!home) draw(); putPics(true); return; }
   if (me && !r.known) { me = null; save("me", null); }
   home = r; save("home", r); draw(); drawPics(); drawLists(); startPush();
 }
@@ -1919,7 +1927,7 @@ if (!API) $("scHint").textContent = "This sample QR works once the app is live. 
 // The app always opens on Home. A QR scan opens Check in, and a saved dashboard link opens the dashboard
 const start = scanned ? "today" : location.hash === "#leaders" ? "leaders" : "home";
 if (location.hash && start === "home") history.replaceState(null, "", location.pathname + location.search);
-go(start); draw();
+go(start); draw(); if (home) { showFlyers(); putPics(false); }
 if (start === "home") askInstall(); else drawGet();
 refresh().then(() => { if (scanned && me) checkIn(scanned); else autoCheck(); });
 }
