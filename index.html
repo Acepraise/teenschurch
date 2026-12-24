@@ -111,7 +111,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
   <button data-v="give"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg><span>Give</span></button>
 </div></nav>
 
-<dialog id="hiBox" aria-labelledby="hiH"><div><h2 id="hiH" tabindex="-1"></h2><p id="hiT"></p><p class="mute">Your leader may use WhatsApp or call the number you gave. Not sure a message is really from us? Ask at church before you reply.</p><button type="button" id="hiOk">Okay</button></div></dialog>
+<dialog id="hiBox" aria-labelledby="hiH"><div><h2 id="hiH" tabindex="-1"></h2><p id="hiT"></p><p>Remember your PIN and keep it to yourself. You need it, with your phone number, to log in.</p><p class="mute">Your leader may use WhatsApp or call the number you gave. Not sure a message is really from us? Ask at church before you reply.</p><button type="button" id="hiOk">Okay</button></div></dialog>
 <main>
 <div id="v-home">
   <div class="front"><div class="wide">
@@ -168,7 +168,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
         <div><label for="jname">Your full name</label><input id="jname" autocomplete="name" maxlength="60"></div>
         <div><label for="jphone">Phone number (yours or a parent's)</label><input id="jphone" inputmode="tel" autocomplete="tel" maxlength="20"></div>
         <div><label for="jemail">Email (so we can reach you and you can reset your PIN)</label><input id="jemail" type="email" autocomplete="email" maxlength="80"></div>
-        <div><label for="jpin">Choose a 4-number PIN</label><input id="jpin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4"></div>
+        <div><label for="jpin">Choose a 4-number PIN</label><input id="jpin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" aria-describedby="jpinH"><p class="mute" id="jpinH" style="margin:6px 0 0">You will need it to log in. Keep it safe and do not share it, not even with a friend.</p></div>
         <div class="two"><div><label for="jday">Birthday: day</label><select id="jday"></select></div><div><label for="jmonth">Month</label><select id="jmonth"></select></div></div>
         <label class="check"><input type="checkbox" id="jfirst"> This is my first time at Teens Church</label>
         <p class="mute">Only your teens church leaders see your details. One of them will reach out to welcome you, and they use them for attendance and to check on you.</p>
