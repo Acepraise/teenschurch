@@ -93,6 +93,8 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
 .quick>*{display:grid;align-content:start;justify-items:start;gap:4px;text-align:left;min-height:126px;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--main) 10%,var(--bg));color:var(--ink);font:500 14px/1.35 Inter,system-ui,sans-serif;text-decoration:none;border:1.5px solid color-mix(in srgb,var(--main) 22%,var(--bg))}
 .quick b{font:700 17px/1.2 Inter,system-ui,sans-serif}.quick span{color:var(--mute)}
 .quick svg{width:30px;height:30px;fill:none;stroke:var(--navOn);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+#hiBox{border:1px solid var(--edge);border-radius:26px;padding:26px 22px;width:calc(100% - 36px);max-width:420px;background:#111118;color:var(--ink)}#hiBox::backdrop{background:rgb(9 9 11/.75)}#hiBox h2{margin:0;outline:0}#hiBox div{display:grid;gap:14px}#hiBox p{margin:0;overflow-wrap:anywhere}
+[data-mentor]{overflow-wrap:anywhere}[data-mentor] h2,[data-mentor] p{margin:0}.mentor{display:grid;gap:4px;padding:16px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge)}.mentor h2{font-size:20px}
 #quickMsg:empty{display:none}#quickMsg{padding-top:10px}
 @media(min-width:800px){.front .wide{grid-template-columns:1.05fr 1fr;gap:40px}.front .say{padding:64px 0}.pic img{margin-top:48px}.cols.x{grid-template-columns:1fr 1fr;gap:56px}.quick{grid-template-columns:repeat(4,minmax(0,1fr))}.visit dl{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
 </style>
@@ -109,6 +111,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
   <button data-v="give"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg><span>Give</span></button>
 </div></nav>
 
+<dialog id="hiBox" aria-labelledby="hiH"><div><h2 id="hiH" tabindex="-1"></h2><p id="hiT"></p><p class="mute">Your leader may use WhatsApp or call the number you gave. Not sure a message is really from us? Ask at church before you reply.</p><button type="button" id="hiOk">Okay</button></div></dialog>
 <main>
 <div id="v-home">
   <div class="front"><div class="wide">
@@ -128,6 +131,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
         <ellipse cx="200" cy="404" rx="150" ry="10" fill="#000" opacity=".55"/>
       </svg></div>
   </div></div>
+  <div class="wide cols" id="mentorHome" hidden><div data-mentor></div></div>
   <div class="wide cols" id="annBox" hidden><div><h2>Announcements</h2><div id="annL"></div></div></div>
   <div class="wide cols x" id="dayBox">
     <div id="verseBox"><p class="mute">Verse of the day</p><blockquote id="verse"></blockquote><b id="verseRef"></b></div>
@@ -167,7 +171,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
         <div><label for="jpin">Choose a 4-number PIN</label><input id="jpin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4"></div>
         <div class="two"><div><label for="jday">Birthday: day</label><select id="jday"></select></div><div><label for="jmonth">Month</label><select id="jmonth"></select></div></div>
         <label class="check"><input type="checkbox" id="jfirst"> This is my first time at Teens Church</label>
-        <p class="mute">Only your teens church leaders see your details. They use them for attendance and to check on you.</p>
+        <p class="mute">Only your teens church leaders see your details. One of them will reach out to welcome you, and they use them for attendance and to check on you.</p>
         <button>Create my account</button>
       </form>
       <form id="loginForm" class="stack" hidden>
@@ -201,6 +205,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
       <button type="button" class="link" id="autoOff" style="justify-self:start">Turn off location check-in</button>
     </div>
 
+    <div class="mentor" data-mentor hidden></div>
     <div class="ticket" id="ticket" hidden>
       <div class="up"><div class="in" id="tIn"></div><div class="who" id="tWho"></div><div id="tId"></div></div>
       <div class="low"><b id="tStreak"></b><div class="punches" id="tPunch" role="img"></div></div>
@@ -232,11 +237,20 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
 
 <div id="v-chat" hidden>
   <div class="hero"><div class="wrap stack"><h1>Chat</h1><p class="mute">One room for all of us. Be kind. Leaders can read every message.</p>
-    <button id="chLogin" style="justify-self:start" hidden>Log in to join the chat</button></div></div>
+    <button id="chLogin" style="justify-self:start" hidden>Log in to join the chat</button>
+    <button type="button" class="alt" id="chDm" data-dm style="justify-self:start" hidden></button></div></div>
   <section class="wrap stack" id="chBox"><div class="talk" id="chList" role="log" aria-label="Messages" tabindex="0"></div>
     <p class="err" id="chErr" role="alert"></p>
-    <form id="chForm" class="stack"><input id="chText" aria-label="Your message" placeholder="Write a message" maxlength="300" autocomplete="off" enterkeyhint="send"><button>Send</button></form>
+    <form id="chForm" class="stack"><div class="write"><textarea id="chText" rows="1" aria-label="Your message" placeholder="Write a message" maxlength="300" autocomplete="off" enterkeyhint="enter"></textarea><button>Send</button></div></form>
     <p class="mute">Do not share phone numbers, addresses or passwords. If a message worries you, tap its three dots, then Report.</p></section>
+</div>
+
+<div id="v-letters" hidden>
+  <div class="hero"><div class="wrap stack"><h1>Your leader</h1><p class="mute">Only you, your leader and the super admin of Teens Church can read these messages.</p></div></div>
+  <section class="wrap stack"><div class="talk" id="dmList" role="log" aria-label="Messages with your leader" tabindex="0"></div>
+    <p class="err" id="dmErr" role="alert"></p>
+    <form id="dmForm" class="stack" hidden><div class="write"><textarea id="dmText" rows="1" aria-label="Your reply" placeholder="Write a reply" maxlength="300" autocomplete="off" enterkeyhint="enter"></textarea><button>Send</button></div></form>
+    <p class="mute">Never send your password or PIN. If a message makes you uncomfortable, tap its three dots, then Report. Only the super admin sees a report. You can also tell your parent or an adult you trust.</p></section>
 </div>
 
 <div id="v-read" hidden>
@@ -311,7 +325,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
 .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .sets button{background:none;color:inherit;border:1.5px solid var(--line);padding:0 12px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:10px;text-align:left}
 .sets i{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line)}
-.edit{display:grid;gap:2px;padding:12px 0;border-top:1px solid var(--line)}.edit .row{gap:22px}
+.edit{display:grid;gap:2px;padding:12px 0;border-top:1px solid var(--line)}#myL a{color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center}#menL details{border-top:1px solid var(--line)}#menL summary{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;cursor:pointer;padding:8px 0;overflow-wrap:anywhere}#menL summary::after{content:"Show";margin-left:auto;font-weight:600;text-decoration:underline}#menL details[open] summary::after{content:"Hide"}#menL select{max-width:320px;margin-top:6px}.edit .row{gap:22px}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--onAccent);margin-left:6px}.msg{white-space:pre-line;margin:4px 0}
 .shot{max-width:180px;max-height:180px;border-radius:12px;display:block}.good{font-weight:600}.good:empty{display:none}
 </style>
@@ -329,11 +343,22 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
       </div></div>
     <p class="err" id="leadErr" role="alert"></p></div></div>
   <div id="leadBody" hidden>
+    <section class="wrap stack" id="newTeen" role="status" hidden><p id="newTeenT" style="margin:0;font-weight:600;overflow-wrap:anywhere"></p><button type="button" id="newTeenGo" style="justify-self:start">See My teens</button></section>
     <div data-p="service">
       <section class="wrap stack" id="addBox"><h2>Teen without a phone?</h2>
         <form id="addForm" class="stack"><div><label for="aname">Type their name</label><input id="aname" list="names" autocomplete="off" maxlength="60"><datalist id="names"></datalist></div><button>Check them in</button></form>
         <h2 style="margin-top:12px">Here today</h2><ul class="list" id="hereL"></ul></section>
       <section class="wrap stack"><h2>Missed the last two services</h2><p class="mute">A call or a text from you could mean a lot.</p><ul class="list" id="missL"></ul></section>
+    </div>
+    <div data-p="mine">
+      <section class="wrap stack" id="careBox" hidden><h2 id="careH" tabindex="-1"></h2><p class="mute" id="careNote"></p>
+        <div class="talk" id="careList" role="log" aria-label="Messages" tabindex="0"></div><p class="err" id="careErr" role="alert"></p>
+        <form id="careForm" class="stack" hidden><div class="write"><textarea id="careText" rows="1" aria-label="Your message" placeholder="Write a message" maxlength="300" autocomplete="off" enterkeyhint="enter"></textarea><button>Send</button></div></form>
+        <button type="button" class="alt" id="careShut" style="justify-self:start">Close messages</button></section>
+      <section class="wrap stack" id="myBox"><h2>My teens</h2><p id="mySum"></p><p class="mute">Reach out to new ones straight away, then check on them now and then. Teens are told they have a leader, not who it is, so say your name. Your name shows on messages you send here, and the super admin can read them. If you are worried about a teen, tell the super admin.</p>
+        <p class="err" id="myMsg" role="status"></p><div id="myL"></div></section>
+      <section class="wrap stack" id="menBox"><h2>Teens by leader</h2><p id="menSum"></p><p class="mute">Each new teen goes to the leader with the fewest, so the numbers stay equal. Only you see this whole list, and only you can move a teen.</p>
+        <p class="err" id="menMsg" role="status"></p><div id="menL"></div></section>
     </div>
     <div data-p="teens">
       <section class="wrap stack"><h2>Prayer and talk requests</h2><div id="reqL"></div></section>
@@ -369,7 +394,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
     <div data-p="chat">
       <section class="wrap stack"><h2>Chat room</h2><p id="lcState"></p><button type="button" class="alt" id="lcOpen" style="justify-self:start"></button>
         <div class="talk" id="lcList" role="log" aria-label="Messages" tabindex="0"></div><p class="err" id="lcErr" role="alert"></p>
-        <form id="lcForm" class="stack"><div><label for="lcText">Write to everyone</label><input id="lcText" maxlength="300" autocomplete="off"></div><button>Send as a leader</button></form></section>
+        <form id="lcForm" class="stack"><div class="write"><textarea id="lcText" rows="1" aria-label="Write to everyone as a leader" placeholder="Write to everyone" maxlength="300" autocomplete="off" enterkeyhint="enter"></textarea><button>Send</button></div></form></section>
       <section class="wrap stack"><h2>Cannot chat</h2><div id="lcMuted"></div></section>
     </div>
     <div data-p="quiz">
@@ -461,7 +486,7 @@ header{background:var(--bg);border-bottom:1.5px solid var(--line)}
         <p class="good" id="picMsg" role="status"></p></section>
     </div>
     <div data-p="leaders">
-      <section class="wrap stack"><h2>Add a leader</h2><p>Each leader gets their own PIN. They can run check-in and post sermons and events. Only you can change the homepage, colours, location and leaders.</p>
+      <section class="wrap stack"><h2>Add a leader</h2><p>Each leader gets their own PIN. They can run check-in and post sermons and events, and new teens are shared equally between you and them. Only you can change the homepage, colours, location and leaders.</p>
         <form id="ldForm" class="stack"><div><label for="ln">Leader's name</label><input id="ln" maxlength="60" autocomplete="off"></div>
           <div><label for="le">Leader's email (prayer and talk requests go here)</label><input id="le" type="email" maxlength="80"></div>
           <p class="good" id="ldMsg" role="status"></p><button>Add leader</button></form></section>
@@ -600,7 +625,7 @@ nav [aria-current] span{max-width:90px;opacity:1;margin-left:8px}
 #muPlay iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin-top:4px}
 @media(max-width:420px){nav button{min-width:46px;padding:0 12px}nav div{gap:1px}nav [aria-current] span{margin-left:6px}}
 nav .dot{position:absolute;top:10px;right:9px;width:9px;height:9px;border-radius:50%;background:#ff5a50}
-#v-chat .hero>.wrap{padding:16px 20px;gap:6px}#v-chat h1{font-size:28px}#v-chat section.wrap{padding:16px 16px 18px}
+#v-chat .hero>.wrap,#v-letters .hero>.wrap{padding:16px 20px;gap:6px}#v-chat h1,#v-letters h1{font-size:28px}#v-chat section.wrap,#v-letters section.wrap{padding:16px 16px 18px}
 #bdNow{gap:14px}.bcard{display:grid;grid-template-columns:minmax(0,1fr);border-radius:22px;overflow:hidden;background:var(--accent);color:var(--onAccent)}
 .bcard .ph{aspect-ratio:1;width:100%;border-radius:0;font-size:110px;background:var(--main);color:var(--onMain)}.bcard .tx{display:grid;gap:10px;align-content:center;justify-items:start;padding:22px}
 .bcard h2{font-size:clamp(30px,8.6vw,44px);line-height:1.04;letter-spacing:-.03em;overflow-wrap:anywhere}.bcard p{margin:0}.bcard button{background:var(--onAccent);color:var(--accent)}
@@ -608,11 +633,12 @@ nav .dot{position:absolute;top:10px;right:9px;width:9px;height:9px;border-radius
 .ph{display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--main);color:var(--onMain);font-weight:700}.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;grid-area:1/1}.ph span{grid-area:1/1}
 .bds{list-style:none;margin:0;padding:0}.bds li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.bds li:first-child{border-top:0}.bds .ph,.bdr .ph{width:48px;height:48px;font-size:19px}
 .bdr{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 14px;align-items:center}.bdr .row,.bdr .mute{grid-column:2}.bdr .ph{grid-row:1/3}
-.talk{display:flex;flex-direction:column;gap:10px;height:clamp(190px,100dvh - 540px,560px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 0;border-radius:14px}
+.talk{display:flex;flex-direction:column;gap:10px;height:clamp(190px,100dvh - 480px,560px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 0;border-radius:14px}
 .talk>p{margin:auto;text-align:center}
 .say1{max-width:86%;align-self:flex-start;padding:9px 6px 9px 14px;border-radius:18px 18px 18px 5px;background:var(--glass2);border:1px solid var(--edge);display:grid;grid-template-columns:1fr auto;column-gap:2px;align-items:start}
-.say1.mine{align-self:flex-end;border-radius:18px 18px 5px 18px;background:color-mix(in srgb,var(--main) 72%,#09090b)}.say1.flag{border-color:#ff5a50}.say1.wait{opacity:.75}
-.say1 b{font-size:14px}.say1 time{font-size:12px;color:#c4c4cc;font-weight:400;margin-left:8px}.say1 p{grid-column:1;overflow-wrap:anywhere;padding-right:8px}
+.say1.mine{align-self:flex-end;border-radius:18px 18px 5px 18px;background:color-mix(in srgb,var(--main) 72%,#09090b)}.say1.flag{border-color:#ff5a50}.say1.wait{opacity:.75}.say1.gone p{text-decoration:line-through;opacity:.7}
+.write{position:relative}.write textarea{display:block;height:58px;min-height:58px;max-height:160px;padding:16px 92px 16px 16px;resize:none;border-radius:22px;line-height:24px}.write button{position:absolute;right:7px;bottom:7px;min-height:44px;padding:0 18px;font-size:16px}
+.say1 b{font-size:14px}.say1 time{font-size:12px;color:#c4c4cc;font-weight:400;margin-left:8px}.say1 p{white-space:pre-line;grid-column:1;overflow-wrap:anywhere;padding-right:8px}
 .say1 .more{grid-column:2;grid-row:1/3;min-height:40px;width:38px;padding:0;background:none;color:inherit;font-size:20px;line-height:1}
 .say1 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 20px}.say1 .tag{margin-left:8px}
 #pqQ:focus{outline:none}#pqO button{background:var(--glass2);color:var(--ink);border:1px solid var(--edge);border-radius:18px;text-align:left;min-height:58px;padding:12px 18px}#pqO [aria-checked=true]{background:#fff;color:#09090b;border-color:#fff}
@@ -644,12 +670,12 @@ const demo = {
     {Title: "Small and trusted", Speaker: "Sample speaker", Date: day(toSunday - 14), Passage: "Luke 16:10", Link: "", Summary: "How you handle little things today is practice for the big ones."},
     {Title: "Don't let them look down on you", Speaker: "Sample speaker", Date: day(toSunday - 21), Passage: "1 Timothy 4:12", Link: "https://www.youtube.com", Summary: "Being young is not a reason to wait. Lead by example now."}],
   events: [{Title: "Sunday service", Date: day(toSunday), Time: "", Place: "Teens Church", yes: ["Ayo Sample", "Dami Sample"]}],
-  look: {times: "Sample time: Sundays, 8:30 AM", phone: "0800 555 0100"}, leaders: [{name: "Sister Sample", pin: "222222", added: day(-30), email: "sister@example.com"}],
+  look: {times: "Sample time: Sundays, 8:30 AM", phone: "0800 555 0100"}, leaders: [{name: "Sister Sample", pin: "222222", added: day(-30), email: "sister@example.com"}, {name: "Brother Sample", pin: "333333", added: day(-20), email: ""}],
   requests: [{row: 2, time: day(0) + " 08:40", name: "Ayo Sample", phone: "0800 555 0101", kind: "Prayer", message: "Please pray for my exams next week."}],
   giving: [{row: 2, time: day(-7) + " 10:02", name: "Tolu Sample", account: "Sample Bank 0123456789", amount: "1000", on: day(-7), note: "Offering", status: "reported"}],
   reading: {today: false, streak: 2, total: 5}, asks: [{id: "a1", time: day(-1), text: "How do I know God hears me when I pray?", status: "open", answer: "", by: ""}, {id: "a2", time: day(-3), text: "Is it wrong to feel angry?", status: "all", answer: "No. What matters is what you do with it. Ephesians 4:26 says, be ye angry, and sin not.", by: "Sister Sample"}],
-  faces: {}, teens: [{id: "TC-015", name: "Ayo Sample", phone: "0800 555 0101", email: "", first: "no", birthday: day(0).slice(5), account: true}, {id: "TC-014", name: "Tolu Sample", phone: "0800 555 0100", email: "tolu@example.com", first: "no", birthday: day(3).slice(5), account: true}, {id: "TC-016", name: "Kemi Sample", phone: "0800 555 0102", email: "", first: "yes", birthday: "", account: true}],
-  music: {title: "Sample song", artist: "Sample singer", link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", every: "week"}, chatOpen: true, muted: [], days: {"Tolu Sample": 9, "Ayo Sample": 12, "Dami Sample": 4},
+  faces: {}, teens: [{id: "TC-015", name: "Ayo Sample", phone: "0800 555 0101", email: "", first: "no", birthday: day(0).slice(5), account: true, leader: "Sister Sample", reached: ""}, {id: "TC-014", name: "Tolu Sample", phone: "0800 555 0100", email: "tolu@example.com", first: "no", birthday: day(3).slice(5), account: true, leader: "Sister Sample", reached: day(-2) + " 17:00"}, {id: "TC-016", name: "Kemi Sample", phone: "0800 555 0102", email: "", first: "yes", birthday: "", account: true, leader: "Brother Sample", reached: ""}],
+  music: {title: "Sample song", artist: "Sample singer", link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", every: "week"}, chatOpen: true, letters: [{id: "d1", teen: "TC-014", by: "Sister Sample", leader: true, text: "Hello Tolu, this is Sister Sample. How was your week?", time: day(-1) + " 17:00"}], muted: [], days: {"Tolu Sample": 9, "Ayo Sample": 12, "Dami Sample": 4},
   chat: [{id: "1", by: "TC-015", full: "Ayo Sample", text: "Who is coming early on Sunday?", time: day(0) + " 08:10"}, {id: "2", by: "leader", full: "Sister Sample", text: "I will be there by 8. Come and help set up the chairs.", time: day(0) + " 08:12"}],
   quizzes: [{id: "Q1", title: "Bible bowl", prize: "a sample prize", closes: day(5), on: true, ranks: [], questions: [{q: "Who built the ark?", o: ["Moses", "Noah", "David", "Abraham"], a: 1}, {q: "Which giant did David defeat?", o: ["Goliath", "Samson", "Saul", "Og"], a: 0}, {q: "Where was Jesus born?", o: ["Nazareth", "Jerusalem", "Bethlehem", "Capernaum"], a: 2}]}],
   accounts: [{bank: "Sample Bank", name: "Sample Teens Church Account", number: "0123456789"}, {bank: "Second Sample Bank", name: "Sample Teens Church Account", number: "9876543210"}], log: [], news: [{id: "n1", time: day(-1) + " 18:00", title: "Choir practice moved", text: "We now meet by 4 PM on Saturday.\nPlease tell a friend.", until: "", by: "Sister Sample"}], pictures: {logo: "", flyers: [], hero: ""}, data: {}, place: {lat: 7.3775, lng: 3.947, radius: 150}
@@ -661,11 +687,18 @@ const demoCard = () => {
 };
 const demoWho = pin => pin === "123456" ? {name: "Super admin", admin: true} : demo.leaders.filter(l => l.pin === pin).map(l => ({name: l.name, admin: false}))[0];
 const demoRemind = () => { const d = new Date(), next = day(6 - d.getDay()); return {mode: "on", next, sent: false, text: "Sundays, 8:30 AM. Come, and bring a friend.", ...demo.remind}; };
-const demoBoard = q => ({ok: true, news: demo.news, signups: demoWho(q.pin).admin ? demo.teens.map((t, i) => ({name: t.name, phone: t.phone || "", time: day(0) + " 09:0" + i % 10 + ":00", been: i % 2 === 0, same: 0})) : [], questions: demo.asks.map(({mine, ...x}) => x), coming: demo.events.map(e => ({title: e.Title, date: e.Date, list: (e.yes || []).map(name => ({name, phone: "0800 555 0100"}))})), reminder: demoRemind(), who: demoWho(q.pin), leaders: demo.leaders.map(l => ({name: l.name, added: l.added, email: l.email})), log: demo.log, requests: demo.requests, giving: demoWho(q.pin).admin ? demo.giving : [], teens: demo.teens, push: false, mailLeft: 100, service: demo.svc, here: demo.here, members: demo.members.map(name => ({name})), missing: [{name: "Kemi Sample", phone: "0800 555 0100"}]});
+// Same rule as Code.gs: the leader with the fewest gets the next teen
+const demoShare = () => { const names = ["Super admin"].concat(demo.leaders.map(l => l.name)); demo.teens.filter(t => t.leader !== "-" && !names.includes(t.leader)).forEach(t => { const n = x => demo.teens.filter(y => y.leader === x).length, few = Math.min(...names.map(n)), l = names.filter(x => n(x) === few); t.leader = l[Math.floor(Math.random() * l.length)]; t.reached = ""; }); };
+const demoMentor = id => { const t = demo.teens.find(x => x.id === id); return !t || t.leader === "-" ? null : {reached: !!t.reached}; };
+const demoTeens = w => demo.teens.map((t, i) => ({joined: day(-9), times: i, came: i ? day(-7) : "", ...t, leader: w.admin || t.leader === w.name ? t.leader : "", fresh: t.leader === w.name ? demo.letters.filter(m => m.teen === t.id && !m.leader && !m.seen && !m.gone).length : 0, letters: w.admin ? demo.letters.filter(m => m.teen === t.id).length : undefined, flag: w.admin && demo.letters.some(m => m.teen === t.id && m.flag)}));
+const demoBoard = q => ({ok: true, news: demo.news, signups: demoWho(q.pin).admin ? demo.teens.map((t, i) => ({name: t.name, phone: t.phone || "", time: day(0) + " 09:0" + i % 10 + ":00", been: i % 2 === 0, same: 0})) : [], questions: demo.asks.map(({mine, ...x}) => x), coming: demo.events.map(e => ({title: e.Title, date: e.Date, list: (e.yes || []).map(name => ({name, phone: "0800 555 0100"}))})), reminder: demoRemind(), who: demoWho(q.pin), leaders: demo.leaders.map(l => ({name: l.name, added: l.added, email: l.email})), log: demo.log, requests: demo.requests, giving: demoWho(q.pin).admin ? demo.giving : [], teens: demoTeens(demoWho(q.pin)), push: false, mailLeft: 100, service: demo.svc, here: demo.here, members: demo.members.map(name => ({name})), missing: [{name: "Kemi Sample", phone: "0800 555 0100"}]});
 const demoSave = (k, q, r) => q.title ? (q.row === undefined ? demo[k].unshift(r) : demo[k][q.row] = r, {ok: true}) : {error: "Give it a title."};
 const short1 = n => { const p = n.trim().split(/\s+/); return p[0] + (p[1] ? " " + p[p.length - 1][0].toUpperCase() + "." : ""); };
 const demoChat = q => ({ok: true, open: demo.chatOpen, list: demo.chat.map(m => ({id: m.id, name: m.by === "leader" ? m.full : short1(m.full), leader: m.by === "leader", mine: m.by === q.id, text: m.text, time: m.time}))});
 const demoChatAll = () => ({ok: true, open: demo.chatOpen, muted: demo.muted, list: demo.chat.map(m => ({id: m.id, name: m.full, leader: m.by === "leader", text: m.text, time: m.time, flag: m.flag}))});
+const demoDm = id => { const l = demo.letters.filter(m => m.teen === id && !m.gone); return {ok: true, id, open: l.some(m => m.leader), list: l.map(m => ({id: m.id, name: m.by === "Super admin" ? "Teens Church" : m.by, leader: m.leader, mine: !m.leader, text: m.text, time: m.time}))}; };
+const demoCare = q => { const w = demoWho(q.pin), own = (demo.teens.find(t => t.id === q.id) || {}).leader === w.name; if (own) demo.letters.forEach(m => { if (m.teen === q.id && !m.leader) m.seen = true; }); return {ok: true, id: q.id, open: own, list: demo.letters.filter(m => m.teen === q.id && (w.admin || !m.gone)).map(m => ({id: m.id, name: m.by, leader: m.leader, mine: m.leader && m.by === w.name, text: m.text, time: m.time, flag: w.admin && m.flag, gone: m.gone}))}; };
+const demoWrite = (teen, by, leader, text) => demo.letters.push({id: "d" + Date.now(), teen, by, leader, text, time: day(0) + " " + new Date().toTimeString().slice(0, 5)});
 const demoSay = (by, full, text) => demo.chat.push({id: String(Date.now()), by, full, text, time: day(0) + " " + new Date().toTimeString().slice(0, 5)});
 const demoQuiz = () => {
   const z = demo.quizzes[0]; if (!z) return null;
@@ -679,6 +712,8 @@ const fake = {
   flyerAdd: q => { const n = ["flyer", "flyer2", "flyer3", "flyer4", "flyer5"].find(k => !demo.pictures.flyers.some(f => f.slot === k)); if (!n) return {error: "There are already 5 photo cards. Remove one first."}; demo.data[n] = q.data; demo.pictures.flyers.unshift({slot: n, v: "v" + Date.now(), title: q.title, until: q.until}); return {ok: true}; },
   newsAdd: q => !q.title.trim() ? {error: "Give the announcement a title."} : !q.text.trim() ? {error: "Write the announcement."} : (demo.news.unshift({id: "n" + Date.now(), time: day(0) + " " + now(), title: q.title, text: q.text, until: q.until, by: demoWho(q.pin).name}), {ok: true, push: "sent", board: demoBoard(q)}),
   newsGone: q => (demo.news = demo.news.filter(n => n.id !== q.news), {ok: true, board: demoBoard(q)}),
+  reach: q => (demo.teens.find(t => t.id === q.id).reached = q.undo ? "" : day(0) + " " + now(), {ok: true, board: demoBoard(q)}),
+  mentor: q => (Object.assign(demo.teens.find(t => t.id === q.id), {leader: q.to, reached: ""}), {ok: true, board: demoBoard(q)}),
   read: () => (demo.reading = demo.reading.today ? demo.reading : {today: true, streak: demo.reading.streak + 1, total: demo.reading.total + 1}, {ok: true, reading: demo.reading}),
   wonder: q => q.text.length < 5 ? {error: "Write your question first."} : (demo.asks.unshift({id: "a" + Date.now(), time: day(0), text: q.text, status: "open", answer: "", by: "", mine: true}), {ok: true, questions: demoAsks(q)}),
   answer: q => !q.text ? {error: "Write the answer first."} : (Object.assign(demo.asks.find(x => x.id === q.ask), {status: q.everyone ? "all" : "one", answer: q.text, by: demoWho(q.pin).name}), {ok: true, board: demoBoard(q)}),
@@ -689,6 +724,10 @@ const fake = {
   face: q => ({ok: true, data: demo.faces[q.photo] || ""}), faceSee: q => fake.face(q),
   faceSave: q => { const t = demo.teens.find(x => x.id === q.member); t.photo = q.data ? "p" + Date.now() : ""; demo.faces[t.photo] = q.data; return {ok: true, board: demoBoard(q)}; },
   chat: demoChat, chatAll: demoChatAll,
+  dm: q => (demo.letters.forEach(m => { if (m.teen === q.id && m.leader) m.seen = true; }), demoDm(q.id)), dmSee: demoCare,
+  dmSay: q => (demoWrite(q.id, demo.me.name, false, q.text), demoDm(q.id)), dmUnsay: q => (demo.letters.find(m => m.id === q.msg).gone = true, demoDm(q.id)), dmFlag: q => (demo.letters.find(m => m.id === q.msg).flag = true, {ok: true}),
+  dmSend: q => (demoWrite(q.id, demoWho(q.pin).name, true, q.text), (t => { if (!t.reached) t.reached = day(0); })(demo.teens.find(t => t.id === q.id)), demoCare(q)), dmBack: q => (demo.letters.find(m => m.id === q.msg).gone = true, demoCare(q)),
+  dmCut: q => { const m = demo.letters.find(x => x.id === q.msg); m.flag = false; if (!q.keep) m.gone = true; return demoCare(q); },
   say: q => !demo.chatOpen ? {error: "The chat is paused. A leader will open it again."} : /(\d[\s().\-]*){7,}/.test(q.text) ? {error: "Please do not share phone numbers here."} : (demoSay(q.id, demo.me.name, q.text), demoChat(q)),
   unsay: q => (demo.chat = demo.chat.filter(m => m.id !== q.msg), demoChat(q)),
   flag: q => (demo.chat.find(m => m.id === q.msg).flag = true, {ok: true}),
@@ -706,9 +745,9 @@ const fake = {
   quizRemove: q => (demo.quizzes = demo.quizzes.filter(z => z.id !== q.quiz), demoQuizzes()),
   quizStart: q => (demo.began = Date.now(), {ok: true, questions: demo.quizzes[0].questions.map(({q, o}) => ({q, o}))}),
   quizSend: q => { const z = demo.quizzes[0], score = z.questions.filter((x, i) => x.a === q.answers[i]).length; z.ranks.push({name: demo.me.name, phone: "0800 555 0100", score, of: z.questions.length, seconds: Math.round((Date.now() - demo.began) / 1000)}); return {ok: true, score, of: z.questions.length, quiz: demoQuiz()}; },
-  home: q => ({ok: true, news: demo.news.map(({id, by, until, ...n}) => n), reading: demo.reading, questions: demoAsks(q), birthdays: q.id ? demoBdays() : [], music: demo.music, quiz: demoQuiz(), chat: {open: demo.chatOpen, last: (demo.chat[demo.chat.length - 1] || {}).id || ""}, known: !!q.id, service: demo.svc && {name: demo.svc.name}, give: demo.accounts, whatsapp: demo.look.whatsapp || "", push: "", mine: q.id ? {email: true, giving: demo.giving.filter(g => g.name === demo.me.name).map(g => ({amount: g.amount, on: g.on, status: g.status}))} : null, sermons: demo.sermons.map((r, row) => ({...r, row})), events: demo.events.map((r, row) => ({...r, row, key: row + "|" + r.Date, coming: (r.yes || []).length, mine: !!q.id && (r.yes || []).includes(demo.me.name)})), look: demo.look, pictures: {...demo.pictures}, place: demo.place, me: q.id ? demoCard() : null}),
+  home: q => ({ok: true, mentor: q.id ? demoMentor(q.id) : null, letters: q.id ? {any: demo.letters.some(m => m.teen === q.id && !m.gone), fresh: demo.letters.filter(m => m.teen === q.id && m.leader && !m.seen && !m.gone).length} : null, news: demo.news.map(({id, by, until, ...n}) => n), reading: demo.reading, questions: demoAsks(q), birthdays: q.id ? demoBdays() : [], music: demo.music, quiz: demoQuiz(), chat: {open: demo.chatOpen, last: (demo.chat[demo.chat.length - 1] || {}).id || ""}, known: !!q.id, service: demo.svc && {name: demo.svc.name}, give: demo.accounts, whatsapp: demo.look.whatsapp || "", push: "", mine: q.id ? {email: true, giving: demo.giving.filter(g => g.name === demo.me.name).map(g => ({amount: g.amount, on: g.on, status: g.status}))} : null, sermons: demo.sermons.map((r, row) => ({...r, row})), events: demo.events.map((r, row) => ({...r, row, key: row + "|" + r.Date, coming: (r.yes || []).length, mine: !!q.id && (r.yes || []).includes(demo.me.name)})), look: demo.look, pictures: {...demo.pictures}, place: demo.place, me: q.id ? demoCard() : null}),
   join: q => q.name.trim().length < 2 ? {error: "Type your full name."} : q.phone.replace(/\D/g, "").length < 10 ? {error: "Type a full phone number. A parent's number is fine."} : !/^\d{4}$/.test(q.pin) ? {error: "Choose a PIN of 4 numbers."}
-    : (demo.me = {name: q.name.trim(), id: "TC-017", past: [], here: ""}, demo.teens.push({id: "TC-017", name: q.name.trim(), phone: q.phone, email: q.email, first: q.first ? "yes" : "no", birthday: q.birthday, account: true}), {ok: true, id: "TC-017", key: "x", name: q.name.trim()}),
+    : (demo.me = {name: q.name.trim(), id: "TC-017", past: [], here: ""}, demo.teens.push({id: "TC-017", name: q.name.trim(), phone: q.phone, email: q.email, first: q.first ? "yes" : "no", birthday: q.birthday, account: true}), demoShare(), {ok: true, id: "TC-017", key: "x", name: q.name.trim(), mentor: demoMentor("TC-017")}),
   login: q => q.pin === "1234" ? (demo.me = {name: "Tolu Sample", id: "TC-014", past: [1, 1, 0, 1, 1, 1, 1], here: ""}, {ok: true, id: "TC-014", key: "x", name: "Tolu Sample"}) : {error: "That phone number and PIN do not match. If you are new, tap Sign up."},
   forgot: q => q.phone.replace(/\D/g, "").length < 10 ? {error: "Type your full phone number."} : {ok: true, sent: "t***@example.com"},
   reset: q => q.code === "123456" && /^\d{4}$/.test(q.pin) ? {ok: true, id: "TC-014", key: "x", name: "Tolu Sample"} : {error: "That code is not right, or it has expired."},
@@ -738,6 +777,7 @@ const fake = {
     if (q.name.length < 2) return {error: "Type the leader's name."};
     if (q.what === "add" && at >= 0) return {error: q.name + " is already a leader."};
     if (q.what === "add") demo.leaders.push({name: q.name, pin, added: day(0)}); else if (q.what === "dismiss") demo.leaders.splice(at, 1); else demo.leaders[at].pin = pin;
+    demoShare();
     return {ok: true, pin: q.what === "dismiss" ? undefined : pin, board: demoBoard(q)};
   },
   place: q => (demo.place = q.off ? null : q, {ok: true}),
@@ -751,7 +791,7 @@ const STORM = '<i class="spin" aria-hidden="true"></i>Calming the storm';
 let waiting = 0, buttons = 0;
 // Checks that run by themselves stay silent. Everything else says it is working
 async function call(action, data = {}) {
-  if (/^(board|chat|chatAll|say|tell|come|read|picture|face|faceSee)$/.test(action) || (action === "home" && home)) return send(action, data);
+  if (/^(board|chat|chatAll|say|tell|dm|dmSay|dmSee|dmSend|come|read|picture|face|faceSee)$/.test(action) || (action === "home" && home)) return send(action, data);
   const t = setTimeout(() => { if (!buttons) { $("storm").innerHTML = STORM; $("storm").hidden = false; } }, 500);
   waiting++;
   try { return await send(action, data); } finally { clearTimeout(t); if (!--waiting) $("storm").hidden = true; }
@@ -768,7 +808,7 @@ async function send(action, data) {
   for (let tries = 0; ; tries++) {
     try { return await (await fetch(API, {method: "POST", body: JSON.stringify({action, ...data})})).json(); }
     // Only repeat requests that are safe to send twice
-    catch (e) { if (tries || !/^(home|checkin|board|picture|login|chat|chatAll|top|bank|quizBoard|quizStart|come|read|face|faceSee)$/.test(action)) return {error: OFFLINE, offline: true}; await new Promise(r => setTimeout(r, 1200)); }
+    catch (e) { if (tries || !/^(home|checkin|board|picture|login|chat|chatAll|dm|dmSee|top|bank|quizBoard|quizStart|come|read|face|faceSee)$/.test(action)) return {error: OFFLINE, offline: true}; await new Promise(r => setTimeout(r, 1200)); }
   }
 }
 // Runs a form's request with its button switched off, so nobody sends twice
@@ -971,13 +1011,14 @@ function draw(pop) {
   const h = home || {}, c = me && h.me, here = c && c.here;
   if ($("v-leaders").hidden) paint(looks());
   drawHome(); drawDay(); drawRead(); drawAsks(); drawBdays(); drawQuiz();
-  $("chatDot").hidden = !me || !h.chat || !h.chat.last || h.chat.last === load("chatSeen") || !$("v-chat").hidden;
+  chatDot(); drawLetters();
   $("chLogin").hidden = !!me; $("chBox").hidden = !me;
   $("autoBox").hidden = !me || !!here || !h.place; $("autoOn").hidden = auto; $("autoOff").hidden = !auto;
   $("autoMsg").textContent = auto ? autoMsg || "Location check-in is on. Open the app at church and you are in." : "Your location stays on your phone. We only learn that you are here.";
   // On the homepage: one tap to turn it on, then news of the check-in itself
   $("arrive").hidden = !me || !h.place || !!auto && !h.service && !here; $("arOn").hidden = auto || !!here;
   $("arMsg").textContent = here ? "You are checked in, " + me.name.split(" ")[0] + ". Welcome." : auto ? autoMsg || "Automatic check-in is on." : "Turn this on once. After that, open the app at church and you are checked in.";
+  drawMentor();
   $("annBox").hidden = !(h.news || []).length; $("annL").innerHTML = (h.news || []).map(n => `<div class="news"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><span class="mute">${esc(nice(n.time.slice(0, 10)))}</span></div>`).join("");
   $("acct").textContent = me ? me.name.split(" ")[0] : "Log in";
   drawAuth(); drawPush();
@@ -1251,9 +1292,9 @@ function drawBdays() {
     if (me && API) save("faces", Object.fromEntries(l.filter(b => faces[b.photo]).map(b => [b.photo, faces[b.photo]])));
   });
 }
-$("bdNow").onclick = e => { const b = e.target.closest("[data-wish]"); if (!b) return; nav("chat"); $("chText").value = "Happy birthday " + b.dataset.wish + "! God bless you."; $("chText").focus(); };
+$("bdNow").onclick = e => { const b = e.target.closest("[data-wish]"); if (!b) return; nav("chat"); $("chText").value = "Happy birthday " + b.dataset.wish + "! God bless you."; fit($("chText")); $("chText").focus(); };
 
-/* Chat. One room, no private messages. The phone asks for new messages while the page is open */
+/* Chat. One room for everyone. Private messages are only between a teen and their leader. The phone asks for new messages while the page is open */
 const clock = t => { const [d, c] = String(t).split(" "); return d === day(0) ? c : nice(d) + ", " + c; };
 const waitHere = '<p class="mute">' + STORM + "</p>";
 function talk(box, list, acts) {
@@ -1261,13 +1302,35 @@ function talk(box, list, acts) {
   if (el.dataset.key === key) return;
   const low = !el.dataset.key || el.scrollHeight - el.scrollTop - el.clientHeight < 80;
   el.dataset.key = key;
-  el.innerHTML = list.map(m => `<div class="say1${m.mine ? " mine" : ""}${m.flag ? " flag" : ""}${m.wait ? " wait" : ""}" data-m="${esc(m.id)}"><div><b>${m.mine ? "You" : esc(m.name)}</b>${m.leader ? '<span class="tag">Leader</span>' : ""}${m.flag ? '<span class="tag">Reported</span>' : ""}<time>${m.wait ? "Sending" : m.fail ? "Not sent" : esc(clock(m.time))}</time></div><p>${esc(m.text)}</p><button type="button" class="more" aria-label="Options for this message" aria-expanded="false">&#8942;</button><div class="acts" hidden>${acts(m).map(([a, t]) => `<button type="button" class="link" data-a2="${a}">${t}</button>`).join("")}</div></div>`).join("") || '<p class="mute">No messages yet. Say hello.</p>';
+  el.innerHTML = list.map(m => `<div class="say1${m.mine ? " mine" : ""}${m.flag ? " flag" : ""}${m.gone ? " gone" : ""}${m.wait ? " wait" : ""}" data-m="${esc(m.id)}"><div><b>${m.mine ? "You" : esc(m.name)}</b>${m.leader ? '<span class="tag">Leader</span>' : ""}${m.flag ? '<span class="tag">Reported</span>' : ""}${m.gone ? '<span class="tag">Deleted</span>' : ""}<time>${m.wait ? "Sending" : m.fail ? "Not sent" : esc(clock(m.time))}</time></div><p>${esc(m.text)}</p><button type="button" class="more" aria-label="Options for this message" aria-expanded="false">&#8942;</button><div class="acts" hidden>${acts(m).map(([a, t]) => `<button type="button" class="link" data-a2="${a}">${t}</button>`).join("")}</div></div>`).join("") || '<p class="mute">No messages yet. Say hello.</p>';
   el.querySelectorAll(".say1").forEach(x => { if (!x.querySelector(".acts").children.length) x.querySelector(".more").remove(); });
   if (low) el.scrollTop = el.scrollHeight;
 }
+// A message box grows with what is typed, up to about 5 lines
+const fit = el => { el.style.height = "58px"; if (el.value) el.style.height = Math.min(160, el.scrollHeight + 2) + "px"; };
+document.querySelectorAll(".write").forEach(w => {
+  w.querySelector("textarea").addEventListener("input", e => fit(e.target));
+  // Keeps the keyboard open when Send is tapped
+  w.querySelector("button").addEventListener("mousedown", e => e.preventDefault());
+});
+/* The Enter key never sends anything from a phone. It goes to the next box, and on the last box it closes the keyboard.
+   In a message box it makes a new line. With a real keyboard, Enter still sends from the last box, and Shift and Enter makes a new line */
+const onPhone = () => matchMedia("(pointer: coarse)").matches;
+const boxAfter = (el, all) => { const l = [...el.form.querySelectorAll("input,textarea,select")].filter(x => !/^(checkbox|radio|file|hidden|color|range)$/.test(x.type) && !x.disabled && (all || x === el || x.getClientRects().length)); return l[l.indexOf(el) + 1]; };
+const hint = (el, all) => { if (el.form && el.tagName === "INPUT") el.enterKeyHint = boxAfter(el, all) ? "next" : onPhone() ? "done" : "go"; };
+document.querySelectorAll("form input").forEach(x => hint(x, true));
+document.addEventListener("focusin", e => hint(e.target));
+document.addEventListener("keydown", e => {
+  const el = e.target; if (e.key !== "Enter" || e.isComposing || !el.form) return;
+  if (el.closest(".write")) { if (!onPhone() && !e.shiftKey) { e.preventDefault(); el.form.requestSubmit(); } return; }
+  if (el.tagName !== "INPUT" || /^(checkbox|radio|file|submit|button|color|range)$/.test(el.type)) return;
+  const to = boxAfter(el);
+  if (to) { e.preventDefault(); to.focus(); } else if (onPhone()) { e.preventDefault(); el.blur(); }
+});
 const openActs = e => { const b = e.target.closest(".more"); if (!b) return false; const a = b.parentNode.querySelector(".acts"); a.hidden = !a.hidden; b.setAttribute("aria-expanded", !a.hidden); if (!a.hidden) a.scrollIntoView({block: "nearest"}); return true; };
 // One room on screen, for teens and for leaders. Your own message shows at once and is sent in the background,
 // one at a time and in order. New messages are fetched every 2 seconds, or every 8 when nobody has written for 2 minutes
+const flat = s => String(s).replace(/\s+/g, " ").trim();
 function room(o) {
   let list = [], out = [], note = "", n = 0, epoch = 0, run = 0, sending = false, last = "", fresh = 0;
   const box = $(o.text), pause = ms => new Promise(r => setTimeout(r, ms));
@@ -1281,14 +1344,14 @@ function room(o) {
       let r;
       for (let t = 0; ; t++) {
         // On a dead network, stop waiting after 25 seconds and offer to try again
-        r = await Promise.race([o.write(x.text), pause(25000).then(() => ({error: OFFLINE, offline: true}))]);
+        r = await Promise.race([o.write(x.text, x.to), pause(25000).then(() => ({error: OFFLINE, offline: true}))]);
         if (t < 3 && /^Slow down/.test(r.error || "")) await pause(2500); else break;
       }
       epoch++;
       if (!out.includes(x)) { if (r.ok) o.show(r); continue; }
       if (r.offline) { x.failed = true; draw(); continue; }
       out = out.filter(i => i !== x);
-      if (!r.ok) { note = r.error; if (!box.value) box.value = x.text; draw(); }
+      if (!r.ok) { note = r.error; if (!box.value) { box.value = x.text; fit(box); } draw(); }
       o.show(r);
     }
     sending = false;
@@ -1299,7 +1362,7 @@ function room(o) {
       const id = l.length ? l[l.length - 1].id : ""; if (id !== last) { last = id; fresh = Date.now(); }
       // The network can drop the answer after the message was saved. If it is in the list, it was sent
       const used = new Set();
-      out = out.filter(x => { const m = x.seen && l.find(m => !used.has(m.id) && !x.seen.has(m.id) && o.own(m) && m.text === x.text); if (m) used.add(m.id); return !m; });
+      out = out.filter(x => { const m = x.seen && l.find(m => !used.has(m.id) && !x.seen.has(m.id) && o.own(m) && flat(m.text) === flat(x.text)); if (m) used.add(m.id); return !m; });
       list = l; draw();
     },
     // An answer that left before your last message was saved is out of date, so it is not shown
@@ -1310,25 +1373,26 @@ function room(o) {
     },
     stop() { run++; },
     changed() { epoch++; },
-    reset() { run++; epoch++; list = []; out = []; note = ""; last = ""; box.value = ""; $(o.list).innerHTML = ""; delete $(o.list).dataset.key; },
+    reset() { run++; epoch++; list = []; out = []; note = ""; last = ""; box.value = ""; fit(box); $(o.list).innerHTML = ""; delete $(o.list).dataset.key; },
     // Try again, or throw away, a message that was not sent
     act(a, id) { const x = out.find(i => i.id === id); if (!x) return; if (a === "drop") out = out.filter(i => i !== x); else x.failed = false; draw(); pump(); }
   };
   $(o.form).onsubmit = e => {
     e.preventDefault();
     // Tidied the same way as in the Sheet, so the two can be matched
-    const text = box.value.replace(/\s+/g, " ").trim().replace(/^[=+\-@]+/, "").slice(0, 300); box.focus(); if (!text) return;
-    note = ""; $(o.err).textContent = ""; box.value = ""; fresh = Date.now();
-    out.push({id: "out" + ++n, text}); draw(); $(o.list).scrollTop = $(o.list).scrollHeight; buzz(8); pump();
+    const text = box.value.replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().replace(/^[=+\-@]+/, "").slice(0, 300).trim(); box.focus(); if (!text) return;
+    note = ""; $(o.err).textContent = ""; box.value = ""; fit(box); fresh = Date.now();
+    out.push({id: "out" + ++n, text, to: o.to && o.to()}); draw(); $(o.list).scrollTop = $(o.list).scrollHeight; buzz(8); pump();
   };
   return me;
 }
+function chatDot() { const c = home && home.chat; $("chatDot").hidden = !me || !(lettersFresh() || (c && c.last && c.last !== load("chatSeen") && $("v-chat").hidden)); }
 function showChat(r) {
   if (r.unknown) { logout(); return; }
   if (!r.ok) { $("chErr").textContent = r.error === "Unknown request." ? "The chat is not ready yet. Check back soon." : r.error; if (!$("chList").dataset.key) $("chList").innerHTML = ""; return; }
   $("chForm").hidden = !r.open; $("chErr").textContent = r.open ? teenRoom.note() : "The chat is paused. A leader will open it again.";
   teenRoom.got(r.list);
-  const last = r.list.length ? r.list[r.list.length - 1].id : ""; save("chatSeen", last); if (home && home.chat) home.chat.last = last; $("chatDot").hidden = true;
+  const last = r.list.length ? r.list[r.list.length - 1].id : ""; save("chatSeen", last); if (home && home.chat) home.chat.last = last; chatDot();
 }
 const teenRoom = room({list: "chList", form: "chForm", text: "chText", err: "chErr", mine: () => ({mine: true}), own: m => m.mine, show: r => { if (me) showChat(r); },
   read: () => call("chat", {id: me.id, key: me.key}), write: text => me ? call("say", {id: me.id, key: me.key, text}) : Promise.resolve({unknown: true}),
@@ -1341,6 +1405,31 @@ $("chList").onclick = async e => {
   const r = await call(what, {id: me.id, key: me.key, msg: b.closest("[data-m]").dataset.m}); teenRoom.changed();
   if (what === "flag" && r.ok) { delete b.dataset.sure; b.parentNode.innerHTML = '<span class="mute">Reported. A leader will look at it.</span>'; } else showChat(r);
 };
+// Private messages with your leader. The leader writes first
+const lettersFresh = () => !!(me && home && home.letters && home.letters.fresh);
+function drawLetters() {
+  const l = me && home && home.letters, n = l ? l.fresh : 0;
+  $("chDm").hidden = !(l && l.any); $("chDm").textContent = n ? "New message from your leader" : "Messages with your leader"; $("chDm").className = n ? "" : "alt";
+}
+function showDm(r) {
+  if (r.unknown) { logout(); go("home"); return; }
+  if (!r.ok) { $("dmErr").textContent = r.error === "Unknown request." ? "Messages are not ready yet. Check back soon." : r.error; if (!$("dmList").dataset.key) $("dmList").innerHTML = ""; return; }
+  $("dmForm").hidden = !r.open; $("dmErr").textContent = dmRoom.note() || (r.open ? "" : "Your leader will write to you first. If you need someone now, go to Home and tap Talk to a leader.");
+  dmRoom.got(r.list);
+  if (home && home.letters) { home.letters = {any: r.list.length > 0, fresh: 0}; drawLetters(); drawMentor(); chatDot(); }
+}
+const dmRoom = room({list: "dmList", form: "dmForm", text: "dmText", err: "dmErr", mine: () => ({mine: true}), own: m => m.mine, to: () => me, show: r => { if (me && (!r.id || r.id === me.id)) showDm(r); },
+  read: () => call("dm", {id: me.id, key: me.key}), write: (text, to) => to ? call("dmSay", {id: to.id, key: to.key, text}) : Promise.resolve({unknown: true}),
+  acts: m => m.mine ? [["dmUnsay", "Delete"]] : [["dmFlag", "Report"]]});
+$("dmList").onclick = async e => {
+  if (openActs(e)) return;
+  const b = e.target.closest("[data-a2]"); if (!b) return; const what = b.dataset.a2, msg = b.closest("[data-m]").dataset.m;
+  if (what === "again" || what === "drop") return dmRoom.act(what, msg);
+  if (!sure(b, what === "dmFlag" ? "Tap again to report" : "Tap again to delete")) return;
+  const r = await call(what, {id: me.id, key: me.key, msg}); dmRoom.changed();
+  if (!r.ok) showDm(r); else if (what === "dmFlag") { delete b.dataset.sure; b.parentNode.innerHTML = '<span class="mute">Reported. The super admin will look into it.</span>'; } else showDm(r);
+};
+document.addEventListener("click", e => { if (e.target.closest("[data-dm]")) nav("letters"); });
 $("chLogin").onclick = () => { afterLogin = "chat"; authMode = "in"; nav("today"); };
 
 /* Quiz. Answers are marked by the script, never on the phone */
@@ -1436,6 +1525,18 @@ async function checkIn(code, near) {
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 $("jday").innerHTML = '<option value="">Day</option>' + Array.from({length: 31}, (_, i) => `<option>${i + 1}</option>`).join("");
 $("jmonth").innerHTML = '<option value="">Month</option>' + months.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+// Every teen has a leader. Teens are told that, but not who it is
+function drawMentor() {
+  const m = me && home && home.mentor; $("mentorHome").hidden = !m;
+  document.querySelectorAll("[data-mentor]").forEach(b => { b.hidden = !m; b.innerHTML = !m ? "" : `<h2>A leader has been assigned to you</h2><p>${m.reached ? "They are there for you. For prayer or a talk, go to Home and tap Talk to a leader." : "They will reach out to you soon."}</p>${home.letters && home.letters.any ? `<button type="button" data-dm style="justify-self:start;margin-top:10px"${home.letters.fresh ? "" : ' class="alt"'}>${home.letters.fresh ? "Read your new message" : "Open messages"}</button>` : ""}`; });
+}
+function hello(r) {
+  const d = $("hiBox"); if (!("mentor" in r) || !d.showModal || d.open) return;
+  $("hiH").textContent = "Welcome, " + r.name.trim().split(/\s+/)[0];
+  $("hiT").textContent = !r.mentor ? "Your account is ready. We are glad you are here." : "A leader has been assigned to you. They will reach out to you soon.";
+  d.showModal(); $("hiH").focus();
+}
+$("hiOk").onclick = () => $("hiBox").close();
 async function signedIn(r) {
   me = {id: r.id, key: r.key, name: r.name}; save("me", me);
   for (const f of ["joinForm", "loginForm", "forgotForm"]) $(f).reset();
@@ -1447,8 +1548,8 @@ async function signedIn(r) {
   if (ev && go2 === "home" && !scanned) { $("eventBox").scrollIntoView({block: "center"}); come(ev, true); }
 }
 function logout() {
-  me = null; save("me", null); play = null; faces = {}; save("faces", null); if (home) home.birthdays = []; if (home) { home.me = null; home.mine = null; home.reading = {today: false, streak: 0, total: 0}; if (home.questions) home.questions = {mine: [], all: []}; $("wText").value = ""; $("wMsg").textContent = ""; (home.events || []).forEach(e => { e.mine = false; }); if (home.quiz) home.quiz.mine = null; }
-  teenRoom.reset();
+  me = null; save("me", null); play = null; faces = {}; save("faces", null); if (home) home.birthdays = []; if (home) { home.me = null; home.mine = null; home.mentor = null; home.reading = {today: false, streak: 0, total: 0}; if (home.questions) home.questions = {mine: [], all: []}; $("wText").value = ""; $("wMsg").textContent = ""; (home.events || []).forEach(e => { e.mine = false; }); if (home.quiz) home.quiz.mine = null; }
+  teenRoom.reset(); dmRoom.reset(); if (home) home.letters = null; if (!$("v-letters").hidden) go("home");
   if (window.OneSignalDeferred && window.OneSignalDeferred.push) window.OneSignalDeferred.push(OS => OS.logout());
   draw();
 }
@@ -1457,6 +1558,7 @@ const authSend = (form, action, q) => busy(form, async () => {
   const r = await call(action, q);
   if (!r.ok) { $("joinErr").textContent = r.error; if (r.login) { authMode = "in"; $("lphone").value = q.phone; draw(); } return; }
   await signedIn(r);
+  if (action === "join") hello(r);
 });
 $("authTabs").onclick = e => { const a = e.target.dataset.a; if (a) { authMode = a; $("joinErr").textContent = ""; draw(); } };
 $("joinForm").onsubmit = e => { e.preventDefault(); const d = $("jday").value, m = $("jmonth").value;
@@ -1545,7 +1647,7 @@ function drawBoard() {
   const bt = (d, i, t) => `<button type="button" class="link" data-do="${d}" data-i="${i}">${t}</button>`;
   $("reqL").innerHTML = board.requests.map((r, i) => `<div class="edit"><b>${esc(r.kind)}: ${esc(r.name)}</b><span class="mute">${esc(r.time)}${r.phone ? ", " + esc(r.phone) : ""}</span><p class="msg">${esc(r.message)}</p><div class="row">${r.phone ? `<a href="tel:${esc(r.phone)}" style="color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center">Call</a>` : ""}${bt("done", i, "Mark as handled")}</div></div>`).join("") || '<p class="mute">No open requests.</p>';
   $("givL").innerHTML = board.giving.map((g, i) => `<div class="edit"><b>${esc(g.name)}: ${esc(naira(g.amount))}</b><span class="mute">Sent ${esc(nice(g.on))} to ${esc(g.account)}${g.note ? ". " + esc(g.note) : ""}</span><span>${g.status === "reported" ? "Not checked yet" : g.status === "received" ? "Received" : "Not seen in the account"}</span>${g.status === "reported" ? `<div class="row">${bt("received", i, "Received")}${bt("not seen", i, "Not seen")}</div>` : ""}</div>`).join("") || '<p class="mute">No reports yet.</p>';
-  drawTeens(); drawAllBdays(); drawComing(); drawBoardAsks(); drawSignups();
+  drawTeens(); drawMine(); drawAllBdays(); drawComing(); drawBoardAsks(); drawSignups();
   $("nwL").innerHTML = (board.news || []).map(n => `<div class="edit"><b>${esc(n.title)}</b><p style="white-space:pre-line;margin:0;overflow-wrap:anywhere">${esc(n.text)}</p><span class="mute">${esc(n.by)}, ${esc(n.time)}. ${n.until ? "Shows until " + esc(nice(n.until)) : "Shows until you remove it"}</span><div class="row"><button type="button" class="link" data-nx="${esc(n.id)}">Remove</button></div></div>`).join("") || `<p class="mute">${board.news ? "Nothing yet." : "This needs the new Code.gs. See SETUP.md."}</p>`;
   $("pushNote").textContent = board.push ? "Goes to every phone that turned notifications on." : "Not set up yet. See step 4 in SETUP.md.";
   $("mPush").disabled = !board.push; if (!board.push) $("mPush").checked = false;
@@ -1586,6 +1688,79 @@ function missed(m) {
   const text = "Hello, this is " + (board.who.admin ? "" : board.who.name + " from ") + "CAC Agbala Itura Teens Church. We missed " + first + " at our last two services. Is everything okay? We would love to see " + first + " this Sunday.";
   return `<li><span>${esc(m.name)}</span><span><a target="_blank" rel="noopener" href="https://wa.me/234${n}?text=${encodeURIComponent(text)}">WhatsApp</a><a href="tel:0${n}">Call</a></span></li>`;
 }
+/* Private messages with one teen. The super admin can also read the messages of every other teen */
+let careFor = null;
+function openCare(id) {
+  const t = board && board.teens.find(x => x.id === id); if (!t) return;
+  careRoom.reset(); careFor = {id, name: t.name}; const own = t.leader === board.who.name;
+  $("careBox").hidden = false; $("careH").textContent = "Messages with " + t.name; $("careErr").textContent = ""; $("careForm").hidden = !own;
+  $("careNote").textContent = board.who.admin ? (own ? t.name.split(" ")[0] + " sees you as Teens Church, so say your name. " : "You can read these but not write, because " + t.name.split(" ")[0] + (t.leader && t.leader !== "-" ? " is with " + t.leader : " has no leader") + ". ") + "Deleted messages still show here." : t.name.split(" ")[0] + " can see your name here. The super admin can read these messages, to keep everyone safe.";
+  $("careList").innerHTML = waitHere; careRoom.start(); $("careBox").scrollIntoView({block: "start"}); $("careH").focus({preventScroll: true});
+}
+function shutCare() { careRoom.reset(); careFor = null; $("careBox").hidden = true; }
+function showCare(r) {
+  if (!careFor || (r.id && r.id !== careFor.id)) return;
+  const x = bossed(r, "careErr"); if (!x) { if (!board) shutCare(); else if (!r.offline) { $("careForm").hidden = true; if (!$("careList").dataset.key) $("careList").innerHTML = ""; } return; }
+  $("careErr").textContent = careRoom.note(); $("careForm").hidden = !r.open; careRoom.got(r.list);
+  const t = board.teens.find(y => y.id === careFor.id); if (t && r.open) { const wrote = r.list.some(m => m.mine); if (t.fresh || (wrote && !t.reached)) { t.fresh = 0; if (wrote && !t.reached) t.reached = day(0); drawMine(); } }
+}
+const careRoom = room({list: "careList", form: "careForm", text: "careText", err: "careErr", mine: () => ({mine: true, leader: true}), own: m => m.mine, to: () => careFor && careFor.id, show: showCare,
+  read: () => call("dmSee", {pin, id: careFor.id}), write: (text, to) => call("dmSend", {pin, id: to, text}),
+  acts: m => m.gone ? [] : [...(m.mine ? [["dmBack", "Delete"]] : board && board.who.admin ? [["dmCut", "Delete"]] : []), ...(m.flag ? [["keep", "Keep it"]] : [])]});
+$("careList").onclick = async e => {
+  if (openActs(e)) return;
+  const b = e.target.closest("[data-a2]"); if (!b || !careFor) return; const a = b.dataset.a2, msg = b.closest("[data-m]").dataset.m;
+  if (a === "again" || a === "drop") return careRoom.act(a, msg);
+  if (a !== "keep" && !sure(b, "Tap again to delete")) return;
+  const r = await call(a === "keep" ? "dmCut" : a, {pin, id: careFor.id, msg, keep: a === "keep"}); careRoom.changed(); showCare(r);
+};
+$("careShut").onclick = shutCare;
+/* My teens, and Teens by leader for the super admin */
+let mineKey = "";
+const waNumber = p => { const n = String(p || "").replace(/\D/g, "").slice(-10); return n.length === 10 ? n : ""; };
+const assigned = t => t.name + (t.joined >= ymd(-3) ? " just registered and has been" : " has been") + " assigned to your care. Please reach out to them immediately, they are waiting for you.";
+const ymd = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const cameText = t => !t.times ? "Has not checked in yet" : "Checked in " + (t.times === 1 ? "once" : t.times + " times") + (t.came ? ", last on " + nice(t.came) : "");
+// Worded so a parent can read it too, because some teens signed up with a parent's number
+function helloText(t) {
+  const f = t.name.trim().split(/\s+/)[0], me1 = (board.who.admin ? "Hello, I am one of the leaders at " : "Hello, this is " + board.who.name + " from ") + "CAC Agbala Itura Teens Church. ";
+  return me1 + (t.reached ? "I am checking in on " + f + ". How are things going? Is there anything we can pray about? We would love to see " + f + " this Sunday."
+    : f + " has joined our app and I am the leader looking out for " + f + ", so I wanted to say welcome. For prayer or any help, please message me here. We would love to see " + f + " this Sunday.");
+}
+function drawMine() {
+  const admin = board.who.admin, old = !board.teens.length ? false : !("reached" in board.teens[0]), l = board.teens.filter(t => t.account);
+  const away = new Set(board.missing.map(m => m.id).filter(Boolean)), mine = l.filter(t => t.leader === board.who.name), wait = mine.filter(t => !t.reached), wrote = mine.filter(t => t.fresh), bad = admin ? l.filter(t => t.flag) : [];
+  document.querySelector("[data-t=mine]").textContent = "My teens" + (wait.length || wrote.length ? " (" + new Set([...wait, ...wrote]).size + ")" : "") + (bad.length ? ", reported" : "");
+  $("menBox").hidden = !admin;
+  // Seen on every tab until they have been spoken to
+  $("newTeen").hidden = !wait.length && !wrote.length && !bad.length; $("newTeenT").textContent = [bad.length ? "A private message was reported by " + bad.map(t => t.name).join(", ") + ". Please look into it today." : "", wrote.length ? wrote.map(t => t.name).join(", ") + " sent you a message." : "", !wait.length ? "" : wait.length === 1 ? assigned(wait[0]) : wait.length + " teens have been assigned to your care. Please reach out to them immediately, they are waiting for you."].filter(Boolean).join(" ");
+  const key = JSON.stringify([admin, board.who.name, l.map(t => [t.id, t.name, t.phone, t.leader, t.reached, t.times, t.came, t.birthday, away.has(t.id), t.fresh, t.letters, t.flag]), board.leaders.map(x => x.name)]);
+  if (key === mineKey) return; mineKey = key;
+  if (old) { $("menL").innerHTML = $("myL").innerHTML = '<p class="mute">This needs the new Code.gs. See SETUP.md.</p>'; $("mySum").textContent = $("menSum").textContent = ""; return; }
+  $("mySum").textContent = !mine.length ? "No teens yet. New ones will show here as they sign up." : "You have " + mine.length + (mine.length === 1 ? " teen. " : " teens. ") + (wait.length ? wait.length + (wait.length === 1 ? " is" : " are") + " waiting to hear from you." : "You have reached out to everyone.");
+    // Waiting first, then the ones not spoken to for the longest
+    $("myL").innerHTML = mine.sort((a, b) => !!b.fresh - !!a.fresh || (a.reached < b.reached ? -1 : a.reached > b.reached ? 1 : 0)).map(t => {
+      const n = waNumber(t.phone), d = toBday(t.birthday), i = esc(t.id);
+      return `<div class="edit"><b>${esc(t.name)}${t.fresh ? '<span class="tag">New message</span>' : !t.reached ? '<span class="tag">Say hello</span>' : away.has(t.id) ? '<span class="tag">Missed two services</span>' : ""}</b><span class="mute">${[t.first === "yes" ? "First timer" : "", "Joined " + nice(t.joined), cameText(t)].filter(Boolean).map(esc).join(". ")}</span>${t.reached ? "" : `<p class="msg">${esc(assigned(t))}</p>`}${d >= 0 && d <= 14 ? `<span>Birthday: ${esc(inDays(d))}</span>` : ""}${t.reached ? `<span class="mute">You last reached out on ${esc(nice(t.reached.slice(0, 10)))}</span>` : ""}<div class="row">${"fresh" in t ? `<button type="button" class="link" data-care="${i}">Message</button>` : ""}${n ? `<a target="_blank" rel="noopener" href="https://wa.me/234${n}?text=${encodeURIComponent(helloText(t))}">WhatsApp</a><a href="tel:0${n}">Call</a>` : '<span class="mute">No number</span>'}<button type="button" class="link" data-rc="${i}">${t.reached ? "I reached out again" : "I have reached out"}</button>${t.reached ? `<button type="button" class="link" data-ru="${i}">Undo</button>` : ""}</div></div>`;
+    }).join("");
+  if (!admin) return;
+  const names = [board.who.name].concat(board.leaders.map(x => x.name)), open = [...$("menL").querySelectorAll("details[open]")].map(d => d.dataset.n), none = l.filter(t => !names.includes(t.leader)), late = l.filter(t => names.includes(t.leader) && !t.reached).length;
+  $("menSum").textContent = l.length - none.length + " teens shared between " + names.length + (names.length === 1 ? " leader (only you so far). " : " leaders, counting you. ") + (late ? late + " still waiting to hear from their leader." : "Everyone has heard from their leader.");
+  const group = (n, title, list, note) => `<details data-n="${esc(n)}"${open.includes(n) ? " open" : ""}><summary><b>${esc(title)}</b><span class="mute">${esc(note)}</span></summary>${list.map(t => `<div class="edit"><b>${esc(t.name)}${t.flag ? '<span class="tag">Reported</span>' : ""}</b><span class="mute">${esc(t.phone || "No number")}. ${n ? t.reached ? "Reached on " + esc(nice(t.reached.slice(0, 10))) : "Not reached yet" : "No leader"}</span>${names.length ? `<select data-mv="${esc(t.id)}" aria-label="Leader for ${esc(t.name)}">${names.map(x => `<option value="${esc(x)}"${x === t.leader ? " selected" : ""}>${esc(x === board.who.name ? "You" : x)}</option>`).join("")}<option value="-"${n ? "" : " selected"}>No leader needed</option></select>` : ""}${t.letters ? `<div class="row"><button type="button" class="link" data-care="${esc(t.id)}">Read messages</button></div>` : ""}</div>`).join("") || '<p class="mute">No one yet.</p>'}</details>`;
+  $("menL").innerHTML = names.map(n => { const x = l.filter(t => t.leader === n), w = x.filter(t => !t.reached).length; return group(n, n === board.who.name ? "You" : n, x, x.length + (x.length === 1 ? " teen" : " teens") + (w ? ", " + w + " not reached yet" : x.length ? ", all reached" : "")); }).join("")
+    + (none.length ? group("", names.length ? "No leader needed" : "Waiting for a leader", none, none.length + (names.length ? ". Leaders' own accounts, and any you chose" : "")) : "");
+}
+$("newTeenGo").onclick = () => { tab("mine"); $("myBox").scrollIntoView({block: "start"}); };
+$("menL").onclick = e => { const b = e.target.closest("[data-care]"); if (b) openCare(b.dataset.care); };
+$("myL").onclick = async e => {
+  const c = e.target.closest("[data-care]"); if (c) return openCare(c.dataset.care);
+  const b = e.target.closest("[data-rc],[data-ru]"); if (!b) return; $("myMsg").textContent = ""; b.disabled = true;
+  if (!await lead("reach", {id: b.dataset.rc || b.dataset.ru, undo: !!b.dataset.ru}, "myMsg")) b.disabled = false;
+};
+$("menL").onchange = async e => {
+  const s = e.target.closest("[data-mv]"); if (!s) return; $("menMsg").textContent = ""; s.disabled = true;
+  if (!await lead("mentor", {id: s.dataset.mv, to: s.value}, "menMsg")) { mineKey = ""; if (board) drawMine(); }
+};
 /* Questions tab. What a leader is typing is kept when the list updates */
 let asksKey = "";
 function drawBoardAsks() {
@@ -1660,7 +1835,7 @@ $("msgForm").onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
   const said = [r.pushed === "sent" ? "Notification sent" : r.pushed === "failed" ? "The notification failed. Check the OneSignal settings" : r.pushed === "off" ? "Notifications are not set up yet" : "", r.emailed || r.skipped ? "Emailed " + r.emailed + (r.emailed === 1 ? " teen" : " teens") + (r.skipped ? ". " + r.skipped + " more tomorrow, Gmail's daily limit was reached" : "") : ""].filter(Boolean);
   $("msgMsg").textContent = said.join(". ") + "."; if (r.pushed !== "failed") e.target.reset();
 }); };
-const TABS = {service: "Service", teens: "Teens", bdays: "Birthdays", asks: "Questions", news: "Announcements", top: "Leaderboard", chat: "Chat", quiz: "Quiz", music: "Music", message: "Message all", sermons: "Sermons", events: "Events", words: "Homepage", look: "Colours", place: "Location", leaders: "Leaders"};
+const TABS = {service: "Service", mine: "My teens", teens: "Teens", bdays: "Birthdays", asks: "Questions", news: "Announcements", top: "Leaderboard", chat: "Chat", quiz: "Quiz", music: "Music", message: "Message all", sermons: "Sermons", events: "Events", words: "Homepage", look: "Colours", place: "Location", leaders: "Leaders"};
 $("tabs").innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-t="${k}">${t}</button>`).join("");
 function tab(k) {
   document.querySelectorAll("[data-p]").forEach(x => x.hidden = x.dataset.p !== k);
@@ -1670,7 +1845,7 @@ function tab(k) {
   if (k === "words") { const l = looks(); for (const w of WORDS) $("w" + w[0].toUpperCase() + w.slice(1)).value = l[w]; $("wordMsg").textContent = ""; }
   if (k === "leaders") $("ldMsg").textContent = "";
   leadTab = k; if (board && k === "bdays") { $("bdMsg").textContent = ""; bdayFaces(); }
-  if (board && k === "top") loadTop(); if (board && k === "chat") { if (!$("lcList").dataset.key) $("lcList").innerHTML = waitHere; leadRoom.start(); } else leadRoom.stop(); if (board && k === "quiz") loadQuizzes(); if (k === "music") fillMusic(); if (board && k === "message") fillRemind();
+  if (board && k === "top") loadTop(); if (board && k === "chat") { if (!$("lcList").dataset.key) $("lcList").innerHTML = waitHere; leadRoom.start(); } else leadRoom.stop(); if (board && k === "mine" && careFor) careRoom.start(); else careRoom.stop(); if (board && k === "quiz") loadQuizzes(); if (k === "music") fillMusic(); if (board && k === "message") fillRemind();
   if (k === "teens") { $("teenMsg").textContent = ""; if (board) lead("board"); }
 }
 $("tabs").onclick = e => { const k = e.target.dataset.t; if (k) tab(k); };
@@ -1886,15 +2061,18 @@ addEventListener("keydown", e => { if (e.key === "Escape") $("screen").hidden = 
 
 /* ---------- Pages ---------- */
 function go(v, focus) {
-  if (!["home", "today", "ask", "chat", "quiz", "read", "wonder", "sermons", "give", "leaders"].includes(v)) v = "home";
-  for (const x of ["home", "today", "ask", "chat", "quiz", "read", "wonder", "sermons", "give", "leaders"]) $("v-" + x).hidden = x !== v;
+  if (!["home", "today", "ask", "chat", "letters", "quiz", "read", "wonder", "sermons", "give", "leaders"].includes(v)) v = "home";
+  for (const x of ["home", "today", "ask", "chat", "letters", "quiz", "read", "wonder", "sermons", "give", "leaders"]) $("v-" + x).hidden = x !== v;
   if ((v === "ask" || v === "wonder") && !me) { go("home"); return; }
-  document.querySelectorAll("nav button").forEach(b => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  clearInterval(timer); teenRoom.stop(); leadRoom.stop(); paint(looks());
+  if (v === "letters" && !me) { afterLogin = "letters"; authMode = "in"; go("today"); if (home) drawAuth(); return; }
+  document.querySelectorAll("nav button").forEach(b => b.dataset.v === (v === "letters" ? "chat" : v) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  clearInterval(timer); teenRoom.stop(); leadRoom.stop(); dmRoom.stop(); careRoom.stop(); paint(looks());
   if (v === "chat" && me) { if (!$("chList").dataset.key) $("chList").innerHTML = waitHere; teenRoom.start(); }
+  if (v === "letters") { if (!$("dmList").dataset.key) $("dmList").innerHTML = waitHere; dmRoom.start(); }
   if (v === "quiz") drawQuiz();
   if (v === "read") { readDay = weekday(); openRead(); }
   if (v === "leaders" && board && leadTab === "chat") leadRoom.start();
+  if (v === "leaders" && board && leadTab === "mine" && careFor) careRoom.start();
   if (v === "leaders") timer = setInterval(() => { if (board && API && !document.hidden) { lead("board"); } }, 15000);
   if (v === "leaders" && board && document.querySelector("[data-t=look]").getAttribute("aria-pressed") === "true") tryLook();
   if (focus) scrollTo(0, 0);
@@ -1924,8 +2102,8 @@ setInterval(() => { if (API && auto && me && !document.hidden && home && home.pl
 
 $("demo").hidden = !!API;
 if (!API) $("scHint").textContent = "This sample QR works once the app is live. For now, type";
-// The app always opens on Home. A QR scan opens Check in, and a saved dashboard link opens the dashboard
-const start = scanned ? "today" : location.hash === "#leaders" ? "leaders" : "home";
+// The app always opens on Home. A QR scan opens Check in, and the links in emails open the dashboard or your messages
+const start = scanned ? "today" : /^#(leaders|letters)$/.test(location.hash) ? location.hash.slice(1) : "home";
 if (location.hash && start === "home") history.replaceState(null, "", location.pathname + location.search);
 go(start); draw(); if (home) { showFlyers(); putPics(false); }
 if (start === "home") askInstall(); else drawGet();
